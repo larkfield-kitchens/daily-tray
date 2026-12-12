@@ -21,7 +21,7 @@ dotnet test
 
 ## Before you share a change
 
-Check that the sesame warning is still on the page.
+Open school 1: the falafel wrap must say Contains sesame.
 
 ## What is in the folder
 
