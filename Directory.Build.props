@@ -1,0 +1,9 @@
+<Project>
+  <!-- These settings count for every project in this folder. -->
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+</Project>

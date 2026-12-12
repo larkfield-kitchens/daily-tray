@@ -1,0 +1,42 @@
+@page
+@model IndexModel
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Daily Tray</title>
+  <link rel="icon" href="~/tray.svg">
+  <link rel="stylesheet" href="~/site.css">
+</head>
+<body>
+  <header>
+    <h1>Daily Tray</h1>
+    <form class="school">
+      <label for="school">School</label>
+      <input id="school" name="school" type="number" min="1" max="240"
+             value="@Model.School">
+      <button>Show menu</button>
+    </form>
+  </header>
+
+  <main>
+    <h2>@Model.Menu.Name</h2>
+    <p class="day">Lunch for school @Model.School on
+      @Model.LunchDay.ToString("dddd, MMMM d")</p>
+
+    <section class="dishes">
+      @foreach (var dish in Model.Menu.Dishes)
+      {
+        <partial name="_Dish" model="dish" />
+      }
+    </section>
+
+    <partial name="_Order" model="Model" />
+  </main>
+
+  <footer>
+    Version @AppVersion.Current.Version, commit @AppVersion.Current.Commit
+  </footer>
+</body>
+</html>

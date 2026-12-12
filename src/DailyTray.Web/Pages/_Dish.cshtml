@@ -1,0 +1,10 @@
+@model Dish
+<article>
+  <h3>@Model.Name</h3>
+  <p>@string.Join(", ", Model.Ingredients)</p>
+
+  @foreach (var allergen in Model.Allergens)
+  {
+    <strong class="label @allergen.ToLower()">Contains @allergen.ToLower()</strong>
+  }
+</article>

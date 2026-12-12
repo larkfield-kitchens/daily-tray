@@ -1,0 +1,30 @@
+# Daily Tray
+
+The lunch-ordering app of Larkfield Kitchens. A school opens the page, sees the
+menu of the day with its allergen warnings, and orders its lunches.
+
+## Run it
+
+You need the .NET 10 SDK. In this folder, type:
+
+```
+dotnet run --project src/DailyTray.Web
+```
+
+Then open http://localhost:5080 in your browser.
+
+## Test it
+
+```
+dotnet test
+```
+
+## What is in the folder
+
+| Folder | What it holds |
+|---|---|
+| `src/DailyTray.Web` | The site that schools see |
+| `src/DailyTray.Kitchen` | The menus, the orders and their rules |
+| `src/DailyTray.Api` | The door for other programs that ask the kitchen |
+| `src/Larkfield.Allergens` | The allergen warnings, shared by everything |
+| `tests` | The tests |

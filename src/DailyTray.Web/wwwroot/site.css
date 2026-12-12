@@ -1,0 +1,78 @@
+:root {
+  --green: #17543b;
+  --ink: #1d2823;
+  --quiet: #4c5952;
+  --line: #cfd6cf;
+  --paper: #f5f6f0;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 20px/1.45 system-ui, "Segoe UI", sans-serif;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 14px 48px;
+  background: var(--green);
+  color: white;
+}
+
+h1 { margin: 0; font-size: 30px; letter-spacing: -0.5px; }
+h2 { margin: 0; font-size: 40px; line-height: 1.15; letter-spacing: -0.8px; }
+h3 { margin: 0; font-size: 25px; line-height: 1.2; }
+p { margin: 6px 0 0; color: var(--quiet); }
+
+main { flex: 1; width: 100%; max-width: 1280px; margin: 0 auto; padding: 26px 48px; }
+
+.dishes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 20px;
+  margin: 20px 0;
+}
+
+article {
+  min-height: 190px;
+  padding: 20px 22px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.label {
+  display: inline-block;
+  margin: 12px 6px 0 0;
+  padding: 3px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.label.sesame { background: #f3b33d; border-color: #f3b33d; }
+
+.school, .order { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.order { padding: 16px 22px; background: #e4ece3; border-radius: 14px; }
+
+input, button { font: inherit; padding: 7px 14px; border-radius: 8px; }
+input { width: 110px; border: 1px solid #77857c; background: white; color: var(--ink); }
+button { border: 0; background: var(--green); color: white; font-weight: 600; }
+button { cursor: pointer; }
+header button { background: white; color: var(--green); }
+input:focus-visible, button:focus-visible { outline: 3px solid #f3b33d; }
+
+.problem { color: #a11d1d; font-weight: 600; }
+
+footer { padding: 12px 48px; color: var(--quiet); border-top: 1px solid var(--line); }

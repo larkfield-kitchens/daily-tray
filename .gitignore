@@ -1,0 +1,9 @@
+# Files the computer makes while it builds. They never go into Git.
+bin/
+obj/
+TestResults/
+publish/
+
+# Settings of one person's editor.
+.vs/
+*.user

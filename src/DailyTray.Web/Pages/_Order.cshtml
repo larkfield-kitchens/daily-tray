@@ -1,0 +1,22 @@
+@model IndexModel
+<form class="order" method="post" action="/">
+  <input type="hidden" name="school" value="@Model.School">
+  <label for="lunches">Lunches</label>
+  <input id="lunches" name="lunches" type="number" value="120">
+  <button>Order</button>
+
+  @if (Model.Order is not null)
+  {
+    <output>
+      Thank you. Order <b>@Model.Order.Id</b>: @Model.Order.Lunches lunches.
+    </output>
+  }
+  else if (Model.Problem is not null)
+  {
+    <output class="problem">@Model.Problem</output>
+  }
+  else
+  {
+    <output>Order before 10:00 to eat today.</output>
+  }
+</form>
