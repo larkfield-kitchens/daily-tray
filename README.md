@@ -19,6 +19,10 @@ Then open http://localhost:5080 in your browser.
 dotnet test
 ```
 
+## Before you share a change
+
+Check that the sesame warning is still on the page.
+
 ## What is in the folder
 
 | Folder | What it holds |
