@@ -14,7 +14,7 @@ public static class MenuBook
     [
         new Dish("Chicken noodles", "chicken", "pasta", "soy sauce", "sesame seeds"),
         new Dish("Cucumber salad", "cucumber", "dill"),
-        new Dish("Apple slices", "apple"),
+        new Dish("Pear slices", "pear"),
     ]);
 
     private static readonly Menu Blue = new("Blue menu",
