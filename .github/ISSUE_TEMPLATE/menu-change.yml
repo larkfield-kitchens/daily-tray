@@ -1,0 +1,27 @@
+name: Change to a menu
+description: Ask for something new or different in Daily Tray
+labels: [menu]
+body:
+  - type: input
+    id: who
+    attributes:
+      label: Who needs this?
+      placeholder: The kitchen of school 17
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What should change?
+      placeholder: Show which dishes are vegetarian
+    validations:
+      required: true
+
+  - type: textarea
+    id: done
+    attributes:
+      label: How do we see that it is done?
+      placeholder: Every dish without meat or fish carries a green label
+    validations:
+      required: true
