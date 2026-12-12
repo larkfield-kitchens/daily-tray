@@ -61,6 +61,7 @@ article {
   font-weight: 600;
 }
 
+.label.vegetarian { background: #d9ecd8; border-color: #d9ecd8; }
 .label.sesame { background: #f3b33d; border-color: #f3b33d; }
 
 .school, .order { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
