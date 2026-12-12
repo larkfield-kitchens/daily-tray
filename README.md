@@ -19,6 +19,10 @@ Then open http://localhost:5080 in your browser.
 dotnet test
 ```
 
+## Before you share a change
+
+Open school 1: the falafel wrap must say Contains sesame.
+
 ## What is in the folder
 
 | Folder | What it holds |
