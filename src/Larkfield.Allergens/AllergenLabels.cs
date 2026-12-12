@@ -20,6 +20,7 @@ public static class AllergenLabels
     {
         switch (ingredient)
         {
+            case "tahini":
             case "sesame seeds":
                 return ["Sesame"];
 
