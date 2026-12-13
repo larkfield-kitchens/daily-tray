@@ -1,0 +1,5 @@
+# The platform team reviews every change.
+* @larkfield-kitchens/platform
+
+# Allergen warnings are owned by food-safety alone.
+src/Larkfield.Allergens/ @larkfield-kitchens/food-safety
