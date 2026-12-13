@@ -1,0 +1,22 @@
+trigger:
+  branches:
+    include: [main]
+
+pr:
+  branches:
+    include: [main]
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - task: UseDotNet@2
+    displayName: Install .NET
+    inputs:
+      version: 10.x
+
+  - script: dotnet build
+    displayName: Build
+
+  - script: dotnet test --no-build
+    displayName: Test
