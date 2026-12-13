@@ -6,6 +6,8 @@ namespace DailyTray.Kitchen;
 public record Dish(string Name, params string[] Ingredients)
 {
     public string[] Allergens => AllergenLabels.ForDish(Ingredients);
+
+    public bool Vegetarian => !Ingredients.Any(i => i is "chicken" or "fish");
 }
 
 public record Menu(string Name, Dish[] Dishes);
