@@ -77,3 +77,5 @@ input:focus-visible, button:focus-visible { outline: 3px solid #f3b33d; }
 .problem { color: #a11d1d; font-weight: 600; }
 
 footer { padding: 12px 48px; color: var(--quiet); border-top: 1px solid var(--line); }
+
+@media print { header, .order, footer { display: none; } body { background: white; } .dishes { grid-template-columns: repeat(3, 1fr); } article { break-inside: avoid; } }
