@@ -9,8 +9,13 @@ public class IndexModel(IKitchen kitchen) : PageModel
     [BindProperty(SupportsGet = true)]
     public int School { get; set; } = 17;
 
+    [BindProperty(SupportsGet = true)]
+    public string? Without { get; set; }
+
     [BindProperty]
     public int Lunches { get; set; }
+
+    public static string[] Allergens { get; } = ["Sesame", "Milk", "Wheat"];
 
     public Menu Menu { get; private set; } = new("", []);
     public Order? Order { get; private set; }
@@ -22,7 +27,13 @@ public class IndexModel(IKitchen kitchen) : PageModel
     public async Task OnGetAsync()
     {
         School = Math.Clamp(School, 1, OrderRules.Schools);
-        Menu = await kitchen.GetMenu(School);
+        var menu = await kitchen.GetMenu(School);
+        Menu = menu with
+        {
+            Dishes = menu.Dishes
+                .Where(d => !d.Allergens.Contains(Without, StringComparer.OrdinalIgnoreCase))
+                .ToArray(),
+        };
     }
 
     // Runs when somebody presses the Order button.
