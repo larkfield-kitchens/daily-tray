@@ -34,7 +34,7 @@ public static class AllergenLabels
                 return ["Wheat"];
 
             case "soy sauce":
-                return ["Soy"];
+                return ["Soy", "Wheat"];
 
             case "egg":
                 return ["Egg"];
