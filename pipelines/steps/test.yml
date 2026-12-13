@@ -1,0 +1,13 @@
+# The steps that test one project. Every pipeline can use them.
+parameters:
+  - name: project
+    type: string
+
+steps:
+  - task: UseDotNet@2
+    displayName: Install .NET
+    inputs:
+      version: $(dotnetVersion)
+
+  - script: dotnet test --project tests/DailyTray.${{ parameters.project }}
+    displayName: Test ${{ parameters.project }}
