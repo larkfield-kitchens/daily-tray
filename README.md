@@ -33,3 +33,7 @@ Open school 1: the falafel wrap must say Contains sesame.
 | `src/Larkfield.Allergens` | The allergen warnings, shared by everything |
 | `tests` | The tests |
 | `tools/EventReceiver` | A small program that receives events and lists them |
+
+## Who owns what
+
+The platform team reviews every change. The food-safety team also reviews changes to the allergen warnings in `src/Larkfield.Allergens`. See [CODEOWNERS](.github/CODEOWNERS). For what changed and when, see [CHANGELOG.md](CHANGELOG.md).
