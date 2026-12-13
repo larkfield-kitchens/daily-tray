@@ -22,6 +22,7 @@ public static class AllergenLabels
         {
             case "tahini":
             case "sesame seeds":
+            case "sesame oil":
                 return ["Sesame"];
 
             case "milk":
