@@ -11,7 +11,7 @@ public static class OrderRules
     {
         var day = DateOnly.FromDateTime(now);
 
-        if (now.Hour >= 11)
+        if (now.Hour >= 10)
         {
             day = day.AddDays(1);
         }
