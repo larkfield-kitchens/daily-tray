@@ -9,5 +9,9 @@ steps:
     inputs:
       version: $(dotnetVersion)
 
-  - script: dotnet test --project tests/DailyTray.${{ parameters.project }}
+  - script: |
+      echo "Testing with .NET $DOTNETVERSION"
+      dotnet test --project tests/DailyTray.${{ parameters.project }}
     displayName: Test ${{ parameters.project }}
+    env:
+      DOTNET_NOLOGO: true
