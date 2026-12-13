@@ -11,7 +11,19 @@ steps:
 
   - script: |
       echo "Testing with .NET $DOTNETVERSION"
-      dotnet test --project tests/DailyTray.${{ parameters.project }}
+      dotnet test --project tests/DailyTray.${{ parameters.project }} \
+        --results-directory results/${{ parameters.project }} \
+        --report-xunit-trx --report-xunit-trx-filename tests.trx
     displayName: Test ${{ parameters.project }}
     env:
       DOTNET_NOLOGO: true
+
+  - task: PublishTestResults@2
+    displayName: Publish the test results
+    condition: succeededOrFailed()
+    inputs:
+      testResultsFormat: VSTest
+      testResultsFiles: results/**/tests.trx
+      searchFolder: $(Build.SourcesDirectory)
+      testRunTitle: ${{ parameters.project }}
+      failTaskOnMissingResultsFile: true
