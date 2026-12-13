@@ -36,4 +36,4 @@ Open school 1: the falafel wrap must say Contains sesame.
 
 ## Who owns what
 
-The platform team reviews every change. The food-safety team also reviews changes to the allergen warnings in `src/Larkfield.Allergens`. See [CODEOWNERS](.github/CODEOWNERS). For what changed and when, see [CHANGELOG.md](CHANGELOG.md).
+The platform team reviews every change outside `src/Larkfield.Allergens`. Changes to the allergen warnings there are reviewed by the food-safety team alone. See [CODEOWNERS](.github/CODEOWNERS). For what changed and when, see [CHANGELOG.md](CHANGELOG.md).
