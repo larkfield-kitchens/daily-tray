@@ -17,19 +17,33 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  format:
     runs-on: ubuntu-latest
     steps:
-      - name: Get the code
-        uses: actions/checkout@v7
-
-      - name: Install .NET
-        uses: actions/setup-dotnet@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
+      - run: dotnet format --verify-no-changes
 
-      - name: Build
-        run: dotnet build
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        project: [UnitTests, IntegrationTests]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test --project tests/DailyTray.${{ matrix.project }}
 
-      - name: Test
-        run: dotnet test --no-build
+  ready:
+    needs: [format, test]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Stop if a job did not pass
+        if: needs.format.result != 'success' || needs.test.result != 'success'
+        run: exit 1
+      - run: echo "Everything passed."
