@@ -1,0 +1,29 @@
+trigger: none
+pr: none
+
+schedules:
+  - cron: "0 2 * * *"
+    displayName: Nightly 02:00 UTC
+    branches:
+      include: [main]
+    always: true
+
+pool:
+  vmImage: ubuntu-latest
+
+jobs:
+  - job: nightly
+    displayName: Nightly layout, build and tests
+    steps:
+      - task: UseDotNet@2
+        displayName: Install .NET 10
+        inputs:
+          version: 10.x
+      - script: dotnet format --verify-no-changes
+        displayName: Check layout
+      - script: dotnet build DailyTray.slnx
+        displayName: Build
+      - script: dotnet test --project tests/DailyTray.UnitTests
+        displayName: Unit tests
+      - script: dotnet test --project tests/DailyTray.IntegrationTests
+        displayName: Integration tests
