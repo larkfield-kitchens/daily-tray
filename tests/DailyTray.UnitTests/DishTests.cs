@@ -19,4 +19,13 @@ public class DishTests
 
         Assert.False(fish.Vegetarian);
     }
+
+    // Why: protects the school kids with a sesame allergy, who must see the warning on the orange-menu salad.
+    [Fact]
+    public void A_cucumber_salad_with_sesame_oil_shows_the_sesame_label()
+    {
+        var salad = MenuBook.ForSchool(2).Dishes.Single(d => d.Name == "Cucumber salad");
+
+        Assert.Contains("Sesame", salad.Allergens);
+    }
 }

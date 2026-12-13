@@ -13,7 +13,7 @@ public static class MenuBook
     private static readonly Menu Orange = new("Orange menu",
     [
         new Dish("Chicken noodles", "chicken", "pasta", "soy sauce", "sesame seeds"),
-        new Dish("Cucumber salad", "cucumber", "dill"),
+        new Dish("Cucumber salad", "cucumber", "dill", "sesame oil"),
         new Dish("Pear slices", "pear"),
     ]);
 
