@@ -1,0 +1,23 @@
+schedules:
+  - cron: "0 2 * * *"
+    displayName: Nightly 02:00 UTC
+    branches:
+      include: [main]
+    always: true
+
+trigger: none
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - task: UseDotNet@2
+    inputs:
+      version: 10.x
+
+  - script: dotnet build
+    displayName: Build Daily Tray
+
+  - script: dotnet test --project tests/DailyTray.UnitTests --filter "FullyQualifiedName~AllergenLabelsTests"
+    displayName: Run allergen tests
