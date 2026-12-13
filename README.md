@@ -32,3 +32,4 @@ Open school 1: the falafel wrap must say Contains sesame.
 | `src/DailyTray.Api` | The door for other programs that ask the kitchen |
 | `src/Larkfield.Allergens` | The allergen warnings, shared by everything |
 | `tests` | The tests |
+| `tools/EventReceiver` | A small program that receives events and lists them |
