@@ -25,6 +25,19 @@
     <p class="day">Lunch for school @Model.School on
       @Model.LunchDay.ToString("dddd, MMMM d")</p>
 
+    <form class="filter" method="get" action="/">
+      <input type="hidden" name="school" value="@Model.School">
+      <label for="without">Leave out dishes with</label>
+      <select id="without" name="without">
+        <option value="">Nothing, show all</option>
+        @foreach (var allergen in Model.Allergens)
+        {
+          <option value="@allergen" selected="@string.Equals(allergen, Model.Without, StringComparison.OrdinalIgnoreCase)">@allergen</option>
+        }
+      </select>
+      <button>Filter</button>
+    </form>
+
     <section class="dishes">
       @foreach (var dish in Model.Menu.Dishes)
       {

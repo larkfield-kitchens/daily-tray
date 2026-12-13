@@ -12,7 +12,11 @@ public class IndexModel(IKitchen kitchen) : PageModel
     [BindProperty]
     public int Lunches { get; set; }
 
+    [BindProperty(SupportsGet = true)]
+    public string? Without { get; set; }
+
     public Menu Menu { get; private set; } = new("", []);
+    public string[] Allergens { get; private set; } = [];
     public Order? Order { get; private set; }
     public string? Problem { get; private set; }
 
@@ -22,7 +26,9 @@ public class IndexModel(IKitchen kitchen) : PageModel
     public async Task OnGetAsync()
     {
         School = Math.Clamp(School, 1, OrderRules.Schools);
-        Menu = await kitchen.GetMenu(School);
+        var full = await kitchen.GetMenu(School);
+        Allergens = full.Dishes.SelectMany(d => d.Allergens).Distinct().Order().ToArray();
+        Menu = string.IsNullOrEmpty(Without) ? full : full.Without(Without);
     }
 
     // Runs when somebody presses the Order button.

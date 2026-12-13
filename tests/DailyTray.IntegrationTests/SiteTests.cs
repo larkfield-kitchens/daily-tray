@@ -16,6 +16,16 @@ public class SiteTests(WebApplicationFactory<KitchenClient> site)
         Assert.Contains("Contains sesame", page);
     }
 
+    // Why: a school that picks a warning on the filter must not see the dishes with it.
+    [Fact]
+    public async Task The_menu_filter_hides_the_dish_with_the_chosen_warning()
+    {
+        var page = await site.CreateClient().GetStringAsync("/?school=1&without=Sesame");
+
+        Assert.DoesNotContain("Falafel wrap", page);
+        Assert.Contains("Tomato soup", page);
+    }
+
     [Fact]
     public async Task A_school_can_order_lunches()
     {

@@ -1,6 +1,7 @@
 @model IndexModel
 <form class="order" method="post" action="/">
   <input type="hidden" name="school" value="@Model.School">
+  <input type="hidden" name="without" value="@Model.Without">
   <label for="lunches">Lunches</label>
   <input id="lunches" name="lunches" type="number" value="120">
   <button>Order</button>
