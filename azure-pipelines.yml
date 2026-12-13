@@ -20,29 +20,34 @@ schedules:
 pool:
   vmImage: ubuntu-latest
 
+# The variable group holds the values that several pipelines share.
+variables:
+  - group: daily-tray-build
+
 jobs:
   - job: format
     steps:
       - task: UseDotNet@2
+        displayName: Install .NET
         inputs:
-          version: 10.x
+          version: $(dotnetVersion)
       - script: dotnet format --verify-no-changes
+        displayName: Check the layout of the code
 
-  - job: test
-    strategy:
-      matrix:
-        unit:
-          project: UnitTests
-        integration:
-          project: IntegrationTests
+  - job: unit
     steps:
-      - task: UseDotNet@2
-        inputs:
-          version: 10.x
-      - script: dotnet test --project tests/DailyTray.$(project)
+      - template: pipelines/steps/test.yml
+        parameters:
+          project: UnitTests
+
+  - job: integration
+    steps:
+      - template: pipelines/steps/test.yml
+        parameters:
+          project: IntegrationTests
 
   - job: ready
-    dependsOn: [format, test]
+    dependsOn: [format, unit, integration]
     condition: succeeded()
     steps:
       - checkout: none
