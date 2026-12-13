@@ -26,11 +26,26 @@ jobs:
 
   test:
     strategy:
+      fail-fast: false
       matrix:
         project: [UnitTests, IntegrationTests]
     uses: ./.github/workflows/test.yml
     with:
       project: ${{ matrix.project }}
+
+  report:
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: $/.github/actions/setup
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: results-*
+          path: results
+      - run: dotnet run tools/report.cs results
+      - run: cat report.md >> "$GITHUB_STEP_SUMMARY"
 
   ready:
     needs: [format, test]

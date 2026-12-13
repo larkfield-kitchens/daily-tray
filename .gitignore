@@ -2,6 +2,8 @@
 bin/
 obj/
 TestResults/
+results/
+report.md
 publish/
 
 # Settings of one person's editor.
