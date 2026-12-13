@@ -20,14 +20,30 @@ schedules:
 pool:
   vmImage: ubuntu-latest
 
-steps:
-  - task: UseDotNet@2
-    displayName: Install .NET
-    inputs:
-      version: 10.x
+jobs:
+  - job: format
+    steps:
+      - task: UseDotNet@2
+        inputs:
+          version: 10.x
+      - script: dotnet format --verify-no-changes
 
-  - script: dotnet build
-    displayName: Build
+  - job: test
+    strategy:
+      matrix:
+        unit:
+          project: UnitTests
+        integration:
+          project: IntegrationTests
+    steps:
+      - task: UseDotNet@2
+        inputs:
+          version: 10.x
+      - script: dotnet test --project tests/DailyTray.$(project)
 
-  - script: dotnet test --no-build
-    displayName: Test
+  - job: ready
+    dependsOn: [format, test]
+    condition: succeeded()
+    steps:
+      - checkout: none
+      - script: echo "Everything passed."
