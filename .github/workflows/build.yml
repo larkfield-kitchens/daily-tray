@@ -40,6 +40,10 @@ jobs:
 
   ready:
     needs: [format, test]
+    if: always()
     runs-on: ubuntu-latest
     steps:
+      - name: Stop if a job did not pass
+        if: needs.format.result != 'success' || needs.test.result != 'success'
+        run: exit 1
       - run: echo "Everything passed."
