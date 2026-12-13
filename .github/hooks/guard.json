@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "matcher": "bash|powershell|create|edit|str_replace_editor|apply_patch",
+        "bash": "bash .github/hooks/guard.sh",
+        "powershell": "powershell -ExecutionPolicy Bypass -File .github/hooks/guard.ps1",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}
