@@ -1,0 +1,20 @@
+#!/bin/sh
+# Git runs this file before every commit. Switch it on once with:
+#   git config core.hooksPath .githooks
+
+added=$(git diff --cached --unified=0 | grep '^+' | grep -v '^+++')
+
+stop() {
+  echo "Commit stopped: $1"
+  exit 1
+}
+
+if echo "$added" | grep -Eq '^\+(<<<<<<<|>>>>>>>)'; then
+  stop "a merge conflict is not finished."
+fi
+
+if echo "$added" | grep -Eiq '(password|secret|key)"? *[:=] *"[^"$ ]{6,}"'; then
+  stop "this looks like a password. Keep it out of the code."
+fi
+
+echo "Commit check passed."
