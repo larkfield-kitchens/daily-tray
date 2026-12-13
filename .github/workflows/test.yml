@@ -1,0 +1,20 @@
+name: Test one project
+
+# Other workflows call this one and say which project they mean.
+on:
+  workflow_call:
+    inputs:
+      project:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: $/.github/actions/setup
+      - run: dotnet test --project tests/DailyTray.${{ inputs.project }}

@@ -20,23 +20,17 @@ jobs:
   format:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: 10.0.x
+      - uses: actions/checkout@v7.0.1
+      - uses: $/.github/actions/setup
       - run: dotnet format --verify-no-changes
 
   test:
-    runs-on: ubuntu-latest
     strategy:
       matrix:
         project: [UnitTests, IntegrationTests]
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: 10.0.x
-      - run: dotnet test --project tests/DailyTray.${{ matrix.project }}
+    uses: ./.github/workflows/test.yml
+    with:
+      project: ${{ matrix.project }}
 
   ready:
     needs: [format, test]
