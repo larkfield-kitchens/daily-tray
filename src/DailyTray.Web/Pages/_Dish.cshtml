@@ -8,8 +8,4 @@
     <span class="label vegetarian">Vegetarian</span>
   }
 
-  @foreach (var allergen in Model.Allergens)
-  {
-    <strong class="label @allergen.ToLower()">Contains @allergen.ToLower()</strong>
-  }
 </article>
