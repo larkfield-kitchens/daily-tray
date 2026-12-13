@@ -16,6 +16,14 @@
       <label for="school">School</label>
       <input id="school" name="school" type="number" min="1" max="240"
              value="@Model.School">
+      <label for="without">Without</label>
+      <select id="without" name="without">
+        <option value="">none</option>
+        @foreach (var allergen in IndexModel.Allergens)
+        {
+          <option value="@allergen" selected="@(allergen == Model.Without)">@allergen.ToLower()</option>
+        }
+      </select>
       <button>Show menu</button>
     </form>
   </header>

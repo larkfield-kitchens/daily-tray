@@ -16,6 +16,17 @@ public class SiteTests(WebApplicationFactory<KitchenClient> site)
         Assert.Contains("Contains sesame", page);
     }
 
+    // Why: protects a child with a sesame allergy, who must not see a dish with sesame.
+    [Fact]
+    public async Task A_school_that_hides_sesame_does_not_see_the_chicken_noodles()
+    {
+        var page = await site.CreateClient()
+            .GetStringAsync("/?school=17&without=Sesame");
+
+        Assert.DoesNotContain("Chicken noodles", page);
+        Assert.Contains("Cucumber salad", page);
+    }
+
     [Fact]
     public async Task A_school_can_order_lunches()
     {
