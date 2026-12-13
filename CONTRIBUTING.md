@@ -8,3 +8,14 @@
 
 `AB#` links a commit, a pull request description or an issue description.
 It does not work in a pull request title or in a comment.
+
+# Check before you commit
+
+Run this once in your copy of the project:
+
+```
+git config core.hooksPath .githooks
+```
+
+From then on, Git checks every commit on your computer. Anybody can skip this
+check, so GitHub checks every pull request again.
