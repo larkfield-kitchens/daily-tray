@@ -7,6 +7,16 @@
         "X-MCP-Toolsets": "issues,pull_requests",
         "X-MCP-Readonly": "true"
       }
+    },
+    "azure-devops": {
+      "type": "local",
+      "command": "npx",
+      "args": ["-y", "@azure-devops/mcp@2.11.1", "larkfield-kitchens",
+               "-a", "azcli", "-d", "core", "work", "work-items"],
+      "env": {
+        "ado_mcp_project": "daily-tray",
+        "ado_mcp_team": "daily-tray Team"
+      }
     }
   }
 }
