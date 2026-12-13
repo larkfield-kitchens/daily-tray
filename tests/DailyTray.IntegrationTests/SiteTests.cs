@@ -24,7 +24,8 @@ public class SiteTests(WebApplicationFactory<KitchenClient> site)
             .GetStringAsync("/?school=17&without=Sesame");
 
         Assert.DoesNotContain("Chicken noodles", page);
-        Assert.Contains("Cucumber salad", page);
+        Assert.DoesNotContain("Cucumber salad", page);
+        Assert.Contains("Pear slices", page);
     }
 
     [Fact]
