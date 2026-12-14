@@ -1,0 +1,23 @@
+# The plan that Azure Load Testing reads.
+version: v0.1
+testId: lunch-rush
+displayName: The lunch rush
+description: 100 schools, 400 orders a minute, for three minutes
+testPlan: lunch-rush.py
+testType: Locust
+engineInstances: 1
+
+env:
+  - name: SITE
+    value: https://YOUR-SITE.azurewebsites.net
+  - name: LOCUST_USERS
+    value: "100"
+  - name: LOCUST_SPAWN_RATE
+    value: "10"
+  - name: LOCUST_RUN_TIME
+    value: "180" # seconds
+
+# The promise to the schools. One broken promise turns the test red.
+failureCriteria:
+  - p95(response_time_ms) > 800
+  - percentage(error) > 1

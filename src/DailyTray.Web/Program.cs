@@ -13,8 +13,7 @@ var api = builder.Configuration["Api:Address"];
 
 if (string.IsNullOrEmpty(api))
 {
-    builder.Services.AddSingleton<OrderBook>();
-    builder.Services.AddSingleton<IKitchen, LocalKitchen>();
+    builder.Services.AddKitchen(builder.Configuration);
 }
 else
 {
