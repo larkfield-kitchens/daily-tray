@@ -1,4 +1,4 @@
-# The steps that test one project and publish both test results and code coverage.
+# The steps that test one project, publish test results and coverage, and keep results for the gate.
 parameters:
   - name: project
     type: string
@@ -36,3 +36,8 @@ steps:
     inputs:
       summaryFileLocation: results/**/coverage.xml
       failIfCoverageEmpty: true
+
+  - publish: results
+    artifact: results-${{ parameters.project }}
+    displayName: Keep the results for the gate
+    condition: always()

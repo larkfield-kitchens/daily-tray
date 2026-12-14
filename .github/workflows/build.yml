@@ -33,7 +33,7 @@ jobs:
     with:
       project: ${{ matrix.project }}
 
-  report:
+  gate:
     needs: test
     if: always()
     runs-on: ubuntu-latest
@@ -46,13 +46,18 @@ jobs:
           path: results
       - run: dotnet run tools/report.cs results
       - run: cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - run: dotnet run tools/gate.cs report.md 80
 
+  # The one check the main branch asks for. It waits for everything above.
   ready:
-    needs: [format, test]
+    needs: [format, test, gate]
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Stop if a job did not pass
-        if: needs.format.result != 'success' || needs.test.result != 'success'
+      - name: Stop if one job failed or was skipped
+        if: >
+          needs.format.result != 'success' ||
+          needs.test.result != 'success' ||
+          needs.gate.result != 'success'
         run: exit 1
       - run: echo "Everything passed."
