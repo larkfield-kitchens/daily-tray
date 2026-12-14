@@ -3,8 +3,7 @@ using DailyTray.Kitchen;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.SetMinimumLevel(LogLevel.Warning);
-builder.Services.AddSingleton<OrderBook>();
-builder.Services.AddSingleton<IKitchen, LocalKitchen>();
+builder.Services.AddKitchen(builder.Configuration);
 
 var app = builder.Build();
 KitchenApi.AddRoutes(app);
