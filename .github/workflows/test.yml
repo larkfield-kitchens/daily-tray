@@ -23,6 +23,8 @@ jobs:
           dotnet test --project tests/DailyTray.${{ inputs.project }}
           --results-directory results/${{ inputs.project }}
           --report-xunit-trx --report-xunit-trx-filename tests.trx
+          --coverage --coverage-output coverage.xml
+          --coverage-output-format cobertura
 
       - name: Keep the results, also when a test failed
         if: always()

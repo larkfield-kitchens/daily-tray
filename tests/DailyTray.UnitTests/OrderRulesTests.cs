@@ -24,6 +24,17 @@ public class OrderRulesTests
         Assert.Equal(new DateOnly(2026, 9, 16), day);
     }
 
+    // Why: protects the kitchen from cooking on the weekend, so a Friday afternoon order goes to Monday.
+    [Fact]
+    public void An_order_on_friday_afternoon_is_for_monday()
+    {
+        var fridayAfternoon = new DateTime(2026, 9, 18, 14, 0, 0);
+
+        var day = OrderRules.LunchDay(fridayAfternoon);
+
+        Assert.Equal(new DateOnly(2026, 9, 21), day);
+    }
+
     [Fact]
     public void An_order_needs_at_least_one_lunch()
     {

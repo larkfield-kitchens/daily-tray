@@ -1,4 +1,4 @@
-# The steps that test one project. Every pipeline can use them.
+# The steps that test one project and publish both test results and code coverage.
 parameters:
   - name: project
     type: string
@@ -13,7 +13,9 @@ steps:
       echo "Testing with .NET $DOTNETVERSION"
       dotnet test --project tests/DailyTray.${{ parameters.project }} \
         --results-directory results/${{ parameters.project }} \
-        --report-xunit-trx --report-xunit-trx-filename tests.trx
+        --report-xunit-trx --report-xunit-trx-filename tests.trx \
+        --coverage --coverage-output coverage.xml \
+        --coverage-output-format cobertura
     displayName: Test ${{ parameters.project }}
     env:
       DOTNET_NOLOGO: true
@@ -27,3 +29,10 @@ steps:
       searchFolder: $(Build.SourcesDirectory)
       testRunTitle: ${{ parameters.project }}
       failTaskOnMissingResultsFile: true
+
+  - task: PublishCodeCoverageResults@2
+    displayName: Publish the code coverage
+    condition: succeededOrFailed()
+    inputs:
+      summaryFileLocation: results/**/coverage.xml
+      failIfCoverageEmpty: true
