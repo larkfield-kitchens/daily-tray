@@ -46,8 +46,22 @@ jobs:
         parameters:
           project: IntegrationTests
 
-  - job: ready
+  - job: gate
     dependsOn: [format, unit, integration]
+    steps:
+      - task: UseDotNet@2
+        displayName: Install .NET
+        inputs:
+          version: $(dotnetVersion)
+      - download: current
+        displayName: Get the results of the tests
+      - script: dotnet run tools/report.cs $(Pipeline.Workspace)
+        displayName: Write the report
+      - script: dotnet run tools/gate.cs report.md 80
+        displayName: Check the quality gate
+
+  - job: ready
+    dependsOn: gate
     condition: succeeded()
     steps:
       - checkout: none
