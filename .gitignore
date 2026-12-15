@@ -4,6 +4,7 @@ obj/
 TestResults/
 results/
 report.md
+packages/
 publish/
 
 # Settings of one person's editor.
