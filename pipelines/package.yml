@@ -13,12 +13,11 @@ pool:
 # The group holds dotnetVersion and feedUrl.
 variables:
   - group: daily-tray-build
+  - name: NUGET_PACKAGES
+    value: $(Pipeline.Workspace)/.nuget/packages
 
 steps:
-  - task: UseDotNet@2
-    displayName: Install .NET
-    inputs:
-      version: $(dotnetVersion)
+  - template: steps/setup.yml
 
   - script: dotnet pack src/Larkfield.Allergens -o packages
     displayName: Pack

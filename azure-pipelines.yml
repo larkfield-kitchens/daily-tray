@@ -26,14 +26,13 @@ pool:
 # The variable group holds the values that several pipelines share.
 variables:
   - group: daily-tray-build
+  - name: NUGET_PACKAGES
+    value: $(Pipeline.Workspace)/.nuget/packages
 
 jobs:
   - job: format
     steps:
-      - task: UseDotNet@2
-        displayName: Install .NET
-        inputs:
-          version: $(dotnetVersion)
+      - template: pipelines/steps/setup.yml
       - script: dotnet format --verify-no-changes
         displayName: Check the layout of the code
 
@@ -52,10 +51,7 @@ jobs:
   - job: gate
     dependsOn: [format, unit, integration]
     steps:
-      - task: UseDotNet@2
-        displayName: Install .NET
-        inputs:
-          version: $(dotnetVersion)
+      - template: pipelines/steps/setup.yml
       - download: current
         displayName: Get the results of the tests
       - script: dotnet run tools/report.cs $(Pipeline.Workspace)
@@ -75,10 +71,7 @@ jobs:
     dependsOn: gate
     condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
     steps:
-      - task: UseDotNet@2
-        displayName: Install .NET
-        inputs:
-          version: $(dotnetVersion)
+      - template: pipelines/steps/setup.yml
       - script: dotnet publish src/DailyTray.Web --version-suffix ci.$(Build.BuildId)
         displayName: Build the site
       - script: dotnet publish src/DailyTray.Api --version-suffix ci.$(Build.BuildId)
