@@ -1,0 +1,52 @@
+name: Verify the supplier key
+
+# Every Monday, and by hand: verify environment secret isolation and the live Key Vault secret.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  ordinary-job:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Try reading the production secret
+        env:
+          PARTNER_CODE: ${{ secrets.SUPPLIER_PARTNER_CODE }}
+        run: |
+          if [ -z "$PARTNER_CODE" ]; then
+            echo "Ordinary job: production secret is empty (out of reach)"
+          else
+            echo "Ordinary job: production secret is present"
+          fi
+
+  verify-supplier:
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      id-token: write
+    steps:
+      - name: Confirm production environment secret
+        env:
+          PARTNER_CODE: ${{ secrets.SUPPLIER_PARTNER_CODE }}
+        run: |
+          test -n "$PARTNER_CODE"
+          echo "Production job: environment secret loaded"
+
+      - uses: azure/login@v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      # The secret comes in here, and it is gone when the step ends.
+      - name: Compare the key in the vault with the key of the site
+        run: |
+          key=$(az keyvault secret show --vault-name "$VAULT" \
+            --name Supplier--ApiKey --query value --output tsv)
+          echo "::add-mask::$key"
+          ours=$(printf %s "$key" | sha256sum | cut -c1-6)
+          curl -s "https://$SITE.azurewebsites.net/settings" | grep -i "$ours"
+        env:
+          VAULT: ${{ vars.VAULT }}
+          SITE: ${{ vars.SITE }}
