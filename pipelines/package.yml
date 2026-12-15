@@ -1,0 +1,32 @@
+# Publishes the allergen package to a feed in Azure Artifacts.
+trigger:
+  branches:
+    include: [main]
+  paths:
+    include: [src/Larkfield.Allergens]
+
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+# The group holds dotnetVersion and feedUrl.
+variables:
+  - group: daily-tray-build
+
+steps:
+  - task: UseDotNet@2
+    displayName: Install .NET
+    inputs:
+      version: $(dotnetVersion)
+
+  - script: dotnet pack src/Larkfield.Allergens -o packages
+    displayName: Pack
+
+  - task: NuGetAuthenticate@1
+    displayName: Sign in to the feed
+
+  - script: >
+      dotnet nuget push "packages/*.nupkg"
+      --source "$(feedUrl)" --api-key az
+    displayName: Publish
