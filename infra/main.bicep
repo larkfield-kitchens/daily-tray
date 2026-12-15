@@ -17,6 +17,12 @@ param location string = resourceGroup().location
 var siteName = 'daily-tray-${suffix}-${environment}'
 var vaultName = 'kv-tray-${suffix}-${environment == 'test' ? 'test' : 'prod'}'
 
+// Ownership tags for the audit. Every resource here gets them.
+var ownershipTags = {
+  app: 'daily-tray'
+  environment: environment
+}
+
 module site 'modules/site.bicep' = {
   params: {
     name: siteName
@@ -24,6 +30,7 @@ module site 'modules/site.bicep' = {
     size: size
     vaultName: vaultName
     location: location
+    tags: ownershipTags
   }
 }
 
@@ -32,6 +39,7 @@ module vault 'modules/vault.bicep' = {
     name: vaultName
     readerId: site.outputs.identityId
     location: location
+    tags: ownershipTags
   }
 }
 

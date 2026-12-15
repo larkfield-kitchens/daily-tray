@@ -1,0 +1,43 @@
+name: One step with the Bicep files
+
+on:
+  workflow_call:
+    inputs:
+      environment: { type: string, required: true }
+      command: { type: string, required: true }
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: azure/login@v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      # "sed" hides the long numbers of the account and the remarks at the end.
+      - name: ${{ inputs.command }} for ${{ inputs.environment }}
+        run: |
+          set -o pipefail
+          az deployment group "$COMMAND" --resource-group "$GROUP" \
+            --parameters "infra/$PLACE.bicepparam" $QUIET |
+            sed -E 's/[0-9a-fA-F]{8}-[0-9a-fA-F-]{27}/(hidden)/g; /^Diagnostics/,$d' |
+            tee plan.txt
+        env:
+          COMMAND: ${{ inputs.command }}
+          PLACE: ${{ inputs.environment }}
+          GROUP: ${{ vars.RESOURCE_GROUP }}
+          QUIET: ${{ inputs.command == 'create' && '--output none' || '' }}
+
+      - name: Put the plan on the pull request
+        if: inputs.command == 'what-if'
+        run: |
+          { echo '### What would change in Azure'; echo '```'; cat plan.txt
+            echo '```'; } > comment.md
+          gh pr comment "$NUMBER" --body-file comment.md --edit-last --create-if-none
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.number }}

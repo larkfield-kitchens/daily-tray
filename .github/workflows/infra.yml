@@ -1,0 +1,40 @@
+name: Azure from files
+
+on:
+  pull_request:
+    paths: ["infra/**"]
+  push:
+    branches: [main]
+    paths: ["infra/**"]
+
+permissions:
+  contents: read
+  id-token: write
+  pull-requests: write
+
+jobs:
+  # On a pull request: show what would change. Nothing happens yet.
+  preview:
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/infra-step.yml
+    secrets: inherit
+    with:
+      environment: test
+      command: what-if
+
+  # After the merge: first the test copy, then production after a yes.
+  test:
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/infra-step.yml
+    secrets: inherit
+    with:
+      environment: test
+      command: create
+
+  production:
+    needs: test
+    uses: ./.github/workflows/infra-step.yml
+    secrets: inherit
+    with:
+      environment: production
+      command: create
