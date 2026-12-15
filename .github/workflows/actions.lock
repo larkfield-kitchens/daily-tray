@@ -35,6 +35,8 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
     '.github/workflows/supplier.yml':
         - 'azure/login@v3.1.0'
+    '.github/workflows/swap.yml':
+        - 'azure/login@v3.1.0'
     '.github/workflows/test.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-dotnet@v6.1.0'

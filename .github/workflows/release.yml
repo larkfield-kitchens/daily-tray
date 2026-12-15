@@ -1,7 +1,7 @@
 name: Release
 
-# Runs when somebody pushes a tag such as v7.0.0. The same files travel
-# through three stops. Nothing is built twice.
+# Runs when somebody pushes a tag such as v7.1.0. The same files travel
+# through three places. Nothing is built twice.
 on:
   push:
     tags: ["v*.*.*"]
@@ -47,11 +47,8 @@ jobs:
   # GitHub waits here until a person says yes.
   production:
     needs: staging
-    uses: ./.github/workflows/deploy.yml
+    uses: ./.github/workflows/swap.yml
     secrets: inherit
-    with:
-      environment: production
-      artifact: daily-tray-${{ github.ref_name }}
 
   notes:
     needs: production

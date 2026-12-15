@@ -1,4 +1,4 @@
-# The same files travel through three stops. Nothing is built twice.
+# The same files travel through three places. Nothing is built twice.
 name: $(Date:yyyy.MM.dd)$(Rev:.r)
 
 trigger:
@@ -12,7 +12,7 @@ pr: none
 pool:
   vmImage: ubuntu-latest
 
-# Shared non-secret target names for all three stops.
+# The group holds the names of the three sites.
 variables:
   - group: daily-tray-build
   - group: daily-tray-azure
@@ -44,6 +44,23 @@ stages:
       slot: staging # the hidden copy of production
       after: test
 
-  # The checks of the environment "production" wait for a person.
-  - template: steps/stop.yml
-    parameters: { name: production, site: $(productionSite), after: staging }
+  # The checks of the environment "production" wait for a person. Then the two
+  # copies change places, and the old version stays warm on the other side.
+  - stage: production
+    dependsOn: staging
+    jobs:
+      - deployment: swap
+        environment: production
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - download: none
+                - task: AzureAppServiceManage@0
+                  displayName: Swap staging and production
+                  inputs:
+                    azureSubscription: daily-tray-azure
+                    action: Swap Slots
+                    webAppName: $(productionSite)
+                    resourceGroupName: $(productionGroup)
+                    sourceSlot: staging

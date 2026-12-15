@@ -1,0 +1,40 @@
+name: Swap the two copies
+
+# Staging becomes production, and production becomes staging.
+# Run it again to go back: the old version is still warm on the other side.
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  swap:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://${{ vars.SITE }}.azurewebsites.net
+    env:
+      GROUP: ${{ vars.RESOURCE_GROUP }}
+      SITE: ${{ vars.SITE }}
+    steps:
+      - uses: azure/login@v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Show both versions before
+        run: |
+          curl -s --fail "https://$SITE-staging.azurewebsites.net/version"
+          curl -s --fail "https://$SITE.azurewebsites.net/version"
+
+      - name: Swap
+        run: >
+          az webapp deployment slot swap --slot staging
+          --resource-group "$GROUP" --name "$SITE" --output none
+
+      - name: Show the version that the schools get now
+        run: curl -s --fail --retry 5 "https://$SITE.azurewebsites.net/version"
