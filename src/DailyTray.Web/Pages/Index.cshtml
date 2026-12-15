@@ -28,6 +28,11 @@
     </form>
   </header>
 
+  @if (Model.Settings.Notice != "")
+  {
+    <p class="notice">@Model.Settings.Notice</p>
+  }
+
   <main>
     <h2>@Model.Menu.Name</h2>
     <p class="day">Lunch for school @Model.School on
@@ -44,7 +49,8 @@
   </main>
 
   <footer>
-    Version @AppVersion.Current.Version, commit @AppVersion.Current.Commit
+    Version @AppVersion.Current.Version, commit @AppVersion.Current.Commit,
+    on @Model.Settings.Name
   </footer>
 </body>
 </html>

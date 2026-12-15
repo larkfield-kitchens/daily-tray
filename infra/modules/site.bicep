@@ -3,6 +3,7 @@ param name string
 param environment string
 param size string
 param vaultName string
+param settingsName string
 param location string
 param tags object = {}
 
@@ -34,6 +35,10 @@ resource site 'Microsoft.Web/sites@2024-11-01' = {
       appSettings: [
         { name: 'Site__Name', value: environment }
         { name: 'Vault__Address', value: 'https://${vaultName}${vaultEnding}' }
+        {
+          name: 'AppConfiguration__Address'
+          value: 'https://${settingsName}.azconfig.io'
+        }
       ]
     }
   }

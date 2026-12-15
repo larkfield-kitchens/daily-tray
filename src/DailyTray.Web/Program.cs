@@ -29,6 +29,7 @@ builder.Services.Configure<SupplierSettings>(
 
 var app = builder.Build();
 
+app.UseSettingsFromAzure();
 app.MapStaticAssets();
 app.MapRazorPages();
 app.MapGet("/health", () => "Healthy");
