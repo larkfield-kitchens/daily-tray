@@ -1,4 +1,5 @@
 using DailyTray.Web;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace DailyTray.IntegrationTests;
@@ -49,5 +50,18 @@ public class SiteTests(WebApplicationFactory<KitchenClient> site)
         var answer = await site.CreateClient().GetStringAsync("/health");
 
         Assert.Equal("Healthy", answer);
+    }
+
+    // Why: everybody can open this page, also a stranger.
+    [Fact]
+    public async Task The_settings_page_never_shows_the_supplier_key()
+    {
+        var withKey = site.WithWebHostBuilder(host =>
+            host.UseSetting("Supplier:ApiKey", "only-a-test-value"));
+
+        var answer = await withKey.CreateClient().GetStringAsync("/settings");
+
+        Assert.Contains("supplierKey", answer);
+        Assert.DoesNotContain("only-a-test-value", answer);
     }
 }
