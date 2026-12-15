@@ -79,3 +79,14 @@ jobs:
       - publish: publish
         artifact: daily-tray-$(Build.BuildNumber)
         displayName: Keep both
+
+  - deployment: test
+    dependsOn: package
+    environment: test
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+            - template: pipelines/steps/deploy.yml
+              parameters:
+                site: $(testSite)
