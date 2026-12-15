@@ -81,3 +81,13 @@ jobs:
           name: daily-tray-ci.${{ github.run_number }}
           path: publish/*.zip
           retention-days: 30
+  deploy:
+    needs: package
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit
+    with:
+      environment: test
+      artifact: daily-tray-ci.${{ github.run_number }}
