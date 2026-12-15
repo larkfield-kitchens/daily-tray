@@ -1,3 +1,6 @@
+# The number of a run: the date and a counter, like 2026.12.14.3
+name: $(Date:yyyy.MM.dd)$(Rev:.r)
+
 trigger:
   batch: true
   branches:
@@ -66,3 +69,20 @@ jobs:
     steps:
       - checkout: none
       - script: echo "Everything passed."
+
+  # Only after a merge: build the two programs once, number them and keep them.
+  - job: package
+    dependsOn: gate
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    steps:
+      - task: UseDotNet@2
+        displayName: Install .NET
+        inputs:
+          version: $(dotnetVersion)
+      - script: dotnet publish src/DailyTray.Web --version-suffix ci.$(Build.BuildId)
+        displayName: Build the site
+      - script: dotnet publish src/DailyTray.Api --version-suffix ci.$(Build.BuildId)
+        displayName: Build the API
+      - publish: publish
+        artifact: daily-tray-$(Build.BuildNumber)
+        displayName: Keep both

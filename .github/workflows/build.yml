@@ -61,3 +61,23 @@ jobs:
           needs.gate.result != 'success'
         run: exit 1
       - run: echo "Everything passed."
+
+  # Only after a merge: build the two programs once, number them and keep them.
+  package:
+    if: github.ref == 'refs/heads/main'
+    needs: ready
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: $/.github/actions/setup
+      - run: >
+          dotnet publish src/DailyTray.Web
+          --version-suffix ci.${{ github.run_number }}
+      - run: >
+          dotnet publish src/DailyTray.Api
+          --version-suffix ci.${{ github.run_number }}
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: daily-tray-ci.${{ github.run_number }}
+          path: publish/*.zip
+          retention-days: 30
