@@ -1,0 +1,26 @@
+# One stop on the road of a release.
+parameters:
+  - name: name
+    type: string
+  - name: site
+    type: string
+  - name: slot
+    type: string
+    default: ''
+  - name: after
+    type: string
+
+stages:
+  - stage: ${{ parameters.name }}
+    dependsOn: ${{ parameters.after }}
+    jobs:
+      - deployment: deploy
+        environment: ${{ parameters.name }}
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - template: deploy.yml
+                  parameters:
+                    site: ${{ parameters.site }}
+                    slot: ${{ parameters.slot }}

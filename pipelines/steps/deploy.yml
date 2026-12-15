@@ -1,38 +1,57 @@
-# The steps that send one build to one site in Azure.
+# The steps that send one stored build to one stop in Azure.
 parameters:
   - name: site
     type: string
+  - name: slot # the hidden staging copy of the site, when there is one
+    type: string
+    default: ''
 
 steps:
   - download: current
     artifact: daily-tray-$(Build.BuildNumber)
     displayName: Get the build that was tested
 
-  # The service connection signs in. It holds a trust rule, not a password.
+  # The service connection signs in with a trust rule, never a stored password.
   - task: AzureWebApp@1
     displayName: Send the site to Azure
     inputs:
       azureSubscription: daily-tray-azure
       appType: webAppLinux
       appName: ${{ parameters.site }}
+      ${{ if parameters.slot }}:
+        deployToSlotOrASE: true
+        resourceGroupName: $(productionGroup)
+        slotName: ${{ parameters.slot }}
       package: $(Pipeline.Workspace)/daily-tray-$(Build.BuildNumber)/DailyTray.Web.zip
 
-  # Without this step the old program can answer for some minutes more.
+  # Restart so the new files answer promptly instead of waiting on an old worker.
   - task: AzureAppServiceManage@0
     displayName: Start the site again with the new files
     inputs:
       azureSubscription: daily-tray-azure
       action: Restart Azure App Service
       webAppName: ${{ parameters.site }}
+      ${{ if parameters.slot }}:
+        specifySlotOrASE: true
+        resourceGroupName: $(productionGroup)
+        slot: ${{ parameters.slot }}
 
-  # Ask for at most five minutes, until the answer has the number of this build.
+  # Poll up to five minutes until this exact build answers and /health is Healthy.
   - script: |
       for try in {1..60}; do
-        curl -s "$SITE/version" | grep "\.$BUILD\"" && exit
+        if curl -sf "$SITE/version" | grep -q "\.$BUILD\""; then
+          curl -sf "$SITE/health" | grep -q "Healthy"
+          curl -sf "$SITE/version"
+          echo ""
+          exit 0
+        fi
         sleep 5
       done
       exit 1
-    displayName: Wait until the new version answers
+    displayName: Smoke test the running site
     env:
       BUILD: $(Build.BuildId)
-      SITE: https://${{ parameters.site }}.azurewebsites.net
+      ${{ if parameters.slot }}:
+        SITE: https://${{ parameters.site }}-${{ parameters.slot }}.azurewebsites.net
+      ${{ else }}:
+        SITE: https://${{ parameters.site }}.azurewebsites.net
