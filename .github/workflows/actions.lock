@@ -14,6 +14,9 @@ workflows:
         - 'actions/setup-node@v7.2.0'
         - 'actions/upload-artifact@v7.0.2'
         - 'github/gh-aw-actions@v1.4.8'
+    '.github/workflows/package.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-dotnet@v6.1.0'
     '.github/workflows/test.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-dotnet@v6.1.0'

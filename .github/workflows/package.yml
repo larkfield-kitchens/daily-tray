@@ -1,0 +1,35 @@
+name: Publish the allergen package
+
+# Only when the shared library changed.
+on:
+  push:
+    branches: [main]
+    paths: ["src/Larkfield.Allergens/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  FEED: https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json
+  REPOSITORY: https://github.com/${{ github.repository }}
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: $/.github/actions/setup
+
+      - name: Pack
+        run: >
+          dotnet pack src/Larkfield.Allergens -o packages
+          -p:RepositoryUrl="$REPOSITORY"
+
+      - name: Publish, unless this version is already there
+        run: >
+          dotnet nuget push "packages/*.nupkg" --skip-duplicate
+          --source "$FEED" --api-key "$TOKEN"
+        env:
+          TOKEN: ${{ github.token }}
