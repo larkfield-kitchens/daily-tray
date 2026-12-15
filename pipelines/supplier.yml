@@ -1,0 +1,36 @@
+# Checks the key and the certificate of our supplier. Runs by hand.
+trigger: none
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+# The group holds the name of the vault and of the production site.
+variables:
+  - group: daily-tray-azure
+
+steps:
+  - checkout: none
+
+  - task: AzureKeyVault@2
+    displayName: Take one secret from the vault
+    inputs:
+      azureSubscription: daily-tray-azure
+      KeyVaultName: $(vault)
+      SecretsFilter: Supplier--ApiKey
+
+  - script: |
+      ours=$(printf %s "$KEY" | sha256sum | cut -c1-6)
+      curl -s "https://$(productionSite).azurewebsites.net/settings" | grep -i "$ours"
+    displayName: Compare it with the key of the site
+    env:
+      KEY: $(Supplier--ApiKey)
+
+  - task: DownloadSecureFile@1
+    name: certificate
+    displayName: Take the certificate from the secure files
+    inputs:
+      secureFile: supplier.pem
+
+  - script: openssl x509 -enddate -noout -in "$(certificate.secureFilePath)"
+    displayName: Show how long the certificate is valid
