@@ -1,0 +1,23 @@
+trigger: none
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: production
+    displayName: Production gate
+    jobs:
+      - deployment: verify_production
+        displayName: Confirm environment rules passed
+        environment: production
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: none
+                - script: |
+                    echo "Ref: $(Build.SourceBranch)"
+                    echo "Commit: $(Build.SourceVersion)"
+                    echo "Production environment rules cleared."
+                  displayName: Print verified ref and commit
