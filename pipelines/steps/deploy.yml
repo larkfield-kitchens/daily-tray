@@ -1,0 +1,38 @@
+# The steps that send one build to one site in Azure.
+parameters:
+  - name: site
+    type: string
+
+steps:
+  - download: current
+    artifact: daily-tray-$(Build.BuildNumber)
+    displayName: Get the build that was tested
+
+  # The service connection signs in. It holds a trust rule, not a password.
+  - task: AzureWebApp@1
+    displayName: Send the site to Azure
+    inputs:
+      azureSubscription: daily-tray-azure
+      appType: webAppLinux
+      appName: ${{ parameters.site }}
+      package: $(Pipeline.Workspace)/daily-tray-$(Build.BuildNumber)/DailyTray.Web.zip
+
+  # Without this step the old program can answer for some minutes more.
+  - task: AzureAppServiceManage@0
+    displayName: Start the site again with the new files
+    inputs:
+      azureSubscription: daily-tray-azure
+      action: Restart Azure App Service
+      webAppName: ${{ parameters.site }}
+
+  # Ask for at most five minutes, until the answer has the number of this build.
+  - script: |
+      for try in {1..60}; do
+        curl -s "$SITE/version" | grep "\.$BUILD\"" && exit
+        sleep 5
+      done
+      exit 1
+    displayName: Wait until the new version answers
+    env:
+      BUILD: $(Build.BuildId)
+      SITE: https://${{ parameters.site }}.azurewebsites.net
