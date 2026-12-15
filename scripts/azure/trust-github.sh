@@ -31,10 +31,13 @@ if ! az ad app federated-credential show --id "$app" \
 fi
 
 # What the identity may do: work inside one resource group, and nothing else.
+# The second role lets the Bicep files say who may read the vault.
 scope=$(az group show --name "$group" --query id -o tsv)
-az role assignment create --assignee-object-id "$sp" \
-  --assignee-principal-type ServicePrincipal \
-  --role Contributor --scope "$scope" --output none
+for role in "Contributor" "Role Based Access Control Administrator"; do
+  az role assignment create --assignee-object-id "$sp" \
+    --assignee-principal-type ServicePrincipal \
+    --role "$role" --scope "$scope" --output none
+done
 
 # The workflow needs three numbers. None of them is a password, and none opens
 # a door. GitHub keeps them with the secrets, so that no output shows them.
