@@ -1,10 +1,12 @@
 using DailyTray.Kitchen;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Options;
 
 namespace DailyTray.Web.Pages;
 
-public class IndexModel(IKitchen kitchen) : PageModel
+public class IndexModel(IKitchen kitchen, IOptionsSnapshot<SiteSettings> settings)
+    : PageModel
 {
     [BindProperty(SupportsGet = true)]
     public int School { get; set; } = 17;
@@ -20,6 +22,7 @@ public class IndexModel(IKitchen kitchen) : PageModel
     public Menu Menu { get; private set; } = new("", []);
     public Order? Order { get; private set; }
     public string? Problem { get; private set; }
+    public SiteSettings Settings => settings.Value;
 
     public DateOnly LunchDay => OrderRules.LunchDay(DateTime.Now);
 

@@ -4,6 +4,11 @@ All notable changes to Daily Tray are listed here, newest first.
 Each section is one value of `Version` in [Directory.Build.props](Directory.Build.props).
 Numbers in brackets are pull requests; `AB#` numbers are Azure Boards work items.
 
+## 6.0.0
+
+### Added
+- A message from the kitchen can appear at the top of the page.
+
 ## 5.0.0
 
 ### Changed

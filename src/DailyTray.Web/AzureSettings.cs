@@ -15,6 +15,7 @@ public static class AzureSettings
     public static void AddSettingsFromAzure(this WebApplicationBuilder builder)
     {
         var vault = builder.Configuration["Vault:Address"];
+        var store = builder.Configuration["AppConfiguration:Address"];
 
         if (!string.IsNullOrEmpty(vault))
         {
@@ -25,6 +26,27 @@ public static class AzureSettings
             };
 
             builder.Configuration.AddAzureKeyVault(new Uri(vault), Identity, plan);
+        }
+
+        if (!string.IsNullOrEmpty(store))
+        {
+            builder.Configuration.AddAzureAppConfiguration(options => options
+                .Connect(new Uri(store), Identity)
+                .ConfigureKeyVault(keys => keys.SetCredential(Identity))
+                .ConfigureRefresh(refresh => refresh
+                    .RegisterAll()
+                    .SetRefreshInterval(TimeSpan.FromSeconds(30))));
+
+            builder.Services.AddAzureAppConfiguration();
+        }
+    }
+
+    // Looks for changed settings while people use the site.
+    public static void UseSettingsFromAzure(this WebApplication app)
+    {
+        if (!string.IsNullOrEmpty(app.Configuration["AppConfiguration:Address"]))
+        {
+            app.UseAzureAppConfiguration();
         }
     }
 }
