@@ -17,6 +17,7 @@ workflows:
     '.github/workflows/package.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-dotnet@v6.1.0'
+    '.github/workflows/release.yml': []
     '.github/workflows/test.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-dotnet@v6.1.0'

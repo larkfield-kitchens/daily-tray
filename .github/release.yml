@@ -1,0 +1,9 @@
+# How GitHub sorts the pull requests in the notes of a release.
+changelog:
+  categories:
+    - title: Menus and allergens
+      labels: [menu]
+    - title: Repairs
+      labels: [bug]
+    - title: Everything else
+      labels: ["*"]
