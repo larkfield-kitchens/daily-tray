@@ -1,0 +1,16 @@
+# Installs .NET and the packages, and keeps the packages for the next run.
+steps:
+  - task: UseDotNet@2
+    displayName: Install .NET
+    inputs:
+      version: $(dotnetVersion)
+
+  - task: Cache@2
+    displayName: Take the packages of an earlier run
+    inputs:
+      key: nuget | "$(Agent.OS)" | **/packages.lock.json,!**/obj/**
+      path: $(NUGET_PACKAGES)
+
+  # "Locked" means: the versions in packages.lock.json, and no others.
+  - script: dotnet restore --locked-mode
+    displayName: Install the packages

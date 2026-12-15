@@ -4,10 +4,7 @@ parameters:
     type: string
 
 steps:
-  - task: UseDotNet@2
-    displayName: Install .NET
-    inputs:
-      version: $(dotnetVersion)
+  - template: setup.yml
 
   - script: |
       echo "Testing with .NET $DOTNETVERSION"
