@@ -4,6 +4,11 @@ All notable changes to Daily Tray are listed here, newest first.
 Each section is one value of `Version` in [Directory.Build.props](Directory.Build.props).
 Numbers in brackets are pull requests; `AB#` numbers are Azure Boards work items.
 
+## 7.0.0
+
+### Added
+- The last orders of a school stay on the page, also after a restart.
+
 ## 6.0.0
 
 ### Added

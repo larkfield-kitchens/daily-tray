@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/DailyTray.Api/DailyTray.Api.csproj" />
+    <Project Path="src/DailyTray.Database/DailyTray.Database.csproj" />
     <Project Path="src/DailyTray.Kitchen/DailyTray.Kitchen.csproj" />
     <Project Path="src/DailyTray.Web/DailyTray.Web.csproj" />
     <Project Path="src/Larkfield.Allergens/Larkfield.Allergens.csproj" />

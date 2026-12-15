@@ -14,4 +14,7 @@ public class KitchenClient(HttpClient api) : IKitchen
         answer.EnsureSuccessStatusCode();
         return (await answer.Content.ReadFromJsonAsync<Order>())!;
     }
+
+    public async Task<Order[]> LastOrders(int school) =>
+        (await api.GetFromJsonAsync<Order[]>($"orders/{school}"))!;
 }

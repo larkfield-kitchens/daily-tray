@@ -46,6 +46,12 @@
     </section>
 
     <partial name="_Order" model="Model" />
+
+    @if (Model.LastOrders.Length > 0)
+    {
+      <p>Last orders of this school:
+        @string.Join(", ", Model.LastOrders.Select(o => $"{o.Id} ({o.Lunches})"))</p>
+    }
   </main>
 
   <footer>
