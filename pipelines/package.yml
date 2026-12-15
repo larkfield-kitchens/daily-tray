@@ -27,6 +27,6 @@ steps:
     displayName: Sign in to the feed
 
   - script: >
-      dotnet nuget push "packages/*.nupkg"
+      dotnet nuget push "packages/*.nupkg" --skip-duplicate
       --source "$(feedUrl)" --api-key az
     displayName: Publish
