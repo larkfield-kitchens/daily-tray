@@ -30,6 +30,7 @@ Open school 1: the falafel wrap must say Contains sesame.
 | `src/DailyTray.Web` | The site that schools see |
 | `src/DailyTray.Kitchen` | The menus, the orders and their rules |
 | `src/DailyTray.Api` | The door for other programs that ask the kitchen |
+| `src/DailyTray.Database` | Brings the database up to date, step by step |
 | `src/Larkfield.Allergens` | The allergen warnings, shared by everything |
 | `tests` | The tests |
 | `tools/EventReceiver` | A small program that receives events and lists them |

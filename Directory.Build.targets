@@ -1,7 +1,7 @@
 <Project>
   <!-- "dotnet publish" also packs the finished program into one file, for Azure. -->
   <Target Name="ZipProgram" AfterTargets="Publish"
-          Condition="'$(UsingMicrosoftNETSdkWeb)' == 'true'">
+          Condition="'$(UsingMicrosoftNETSdkWeb)$(ZipWhenPublished)' == 'true'">
     <PropertyGroup>
       <ZipFolder>$(MSBuildThisFileDirectory)publish/</ZipFolder>
     </PropertyGroup>

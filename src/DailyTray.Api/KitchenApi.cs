@@ -13,6 +13,9 @@ public class KitchenApi
         app.MapGet("/menus/{school}", (int school, IKitchen kitchen) =>
             kitchen.GetMenu(school));
 
+        app.MapGet("/orders/{school}", (int school, IKitchen kitchen) =>
+            kitchen.LastOrders(school));
+
         app.MapPost("/orders", async (NewOrder order, IKitchen kitchen) =>
         {
             var problem = OrderRules.Problem(order);

@@ -5,6 +5,7 @@ TestResults/
 results/
 report.md
 packages/
+*.db
 publish/
 
 # Settings of one person's editor.

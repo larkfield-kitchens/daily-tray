@@ -21,6 +21,7 @@ public class IndexModel(IKitchen kitchen, IOptionsSnapshot<SiteSettings> setting
 
     public Menu Menu { get; private set; } = new("", []);
     public Order? Order { get; private set; }
+    public Order[] LastOrders { get; private set; } = [];
     public string? Problem { get; private set; }
     public SiteSettings Settings => settings.Value;
 
@@ -37,6 +38,7 @@ public class IndexModel(IKitchen kitchen, IOptionsSnapshot<SiteSettings> setting
                 .Where(d => !d.Allergens.Contains(Without, StringComparer.OrdinalIgnoreCase))
                 .ToArray(),
         };
+        LastOrders = await kitchen.LastOrders(School);
     }
 
     // Runs when somebody presses the Order button.

@@ -13,7 +13,20 @@ public static class KitchenSetup
             ?? new Practice();
 
         services.AddSingleton(practice);
-        services.AddSingleton<OrderBook>();
+
+        // With an address the orders go to a database. Without one, to memory.
+        var address = settings["Database:Address"];
+
+        if (string.IsNullOrEmpty(address))
+        {
+            services.AddSingleton<IOrderBook, MemoryOrderBook>();
+        }
+        else
+        {
+            services.AddSingleton(new OrderDatabase(address));
+            services.AddSingleton<IOrderBook, DatabaseOrderBook>();
+        }
+
         services.AddSingleton<IKitchen, LocalKitchen>();
     }
 }

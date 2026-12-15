@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <ZipWhenPublished>true</ZipWhenPublished>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="changes\*.sql" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="..\DailyTray.Kitchen\DailyTray.Kitchen.csproj" />
+  </ItemGroup>
+</Project>
