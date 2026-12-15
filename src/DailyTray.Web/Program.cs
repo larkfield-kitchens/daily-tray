@@ -1,8 +1,10 @@
 using DailyTray.Kitchen;
 using DailyTray.Web;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddSettingsFromAzure();
 
 // Nobody signs in to this site, so its form needs no anti-forgery cookie.
 builder.Services.AddRazorPages(options =>
@@ -21,12 +23,26 @@ else
         client.BaseAddress = new Uri(api));
 }
 
+builder.Services.Configure<SiteSettings>(builder.Configuration.GetSection("Site"));
+builder.Services.Configure<SupplierSettings>(
+    builder.Configuration.GetSection("Supplier"));
+
 var app = builder.Build();
 
 app.MapStaticAssets();
 app.MapRazorPages();
 app.MapGet("/health", () => "Healthy");
 app.MapGet("/version", () => AppVersion.Current);
+
+// Shows which settings are in use. A secret shows only its fingerprint.
+app.MapGet("/settings", (
+    IOptionsSnapshot<SiteSettings> site,
+    IOptionsSnapshot<SupplierSettings> supplier) => new
+    {
+        site.Value.Name,
+        site.Value.Notice,
+        SupplierKey = supplier.Value.Fingerprint,
+    });
 
 app.Lifetime.ApplicationStarted.Register(() =>
 {
