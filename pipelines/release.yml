@@ -1,0 +1,49 @@
+# The same files travel through three stops. Nothing is built twice.
+name: $(Date:yyyy.MM.dd)$(Rev:.r)
+
+trigger:
+  tags:
+    include: ["v*.*.*"]
+  branches:
+    exclude: ["*"]
+
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+# Shared non-secret target names for all three stops.
+variables:
+  - group: daily-tray-build
+  - group: daily-tray-azure
+  - name: NUGET_PACKAGES
+    value: $(Pipeline.Workspace)/.nuget/packages
+
+stages:
+  - stage: build
+    jobs:
+      - job: build
+        steps:
+          - template: steps/setup.yml
+          - script: dotnet test
+            displayName: Test
+          - script: >
+              dotnet publish src/DailyTray.Web
+              --version-suffix rc.$(Build.BuildId)
+            displayName: Build the site once
+          - publish: publish
+            artifact: daily-tray-$(Build.BuildNumber)
+
+  - template: steps/stop.yml
+    parameters: { name: test, site: $(testSite), after: build }
+
+  - template: steps/stop.yml
+    parameters:
+      name: staging
+      site: $(productionSite)
+      slot: staging # the hidden copy of production
+      after: test
+
+  # The checks of the environment "production" wait for a person.
+  - template: steps/stop.yml
+    parameters: { name: production, site: $(productionSite), after: staging }

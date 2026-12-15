@@ -1,6 +1,6 @@
-// The safe place for secrets, and the one site that may read them.
+// The safe place for secrets, and the sites that may read them.
 param name string
-param readerId string
+param readers array
 param location string
 param tags object = {}
 
@@ -21,12 +21,14 @@ var roles = loadJsonContent('roles.json')
 var secretsUser = subscriptionResourceId(
   'Microsoft.Authorization/roleDefinitions', roles.keyVaultSecretsUser)
 
-resource mayRead 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(vault.id, readerId, secretsUser)
-  scope: vault
-  properties: {
-    roleDefinitionId: secretsUser
-    principalId: readerId
-    principalType: 'ServicePrincipal'
+resource mayRead 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
+  for reader in readers: {
+    name: guid(vault.id, reader, secretsUser)
+    scope: vault
+    properties: {
+      roleDefinitionId: secretsUser
+      principalId: reader
+      principalType: 'ServicePrincipal'
+    }
   }
-}
+]

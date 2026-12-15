@@ -15,6 +15,9 @@ param notice string = ''
 @description('The size of the computer. B1 is the cheapest that stays awake.')
 param size string = 'B1'
 
+@description('Adds a hidden rehearsal copy of the site. Needs size P0v4 or S1.')
+param staging bool = false
+
 param location string = resourceGroup().location
 
 var tags = {
@@ -30,6 +33,7 @@ module site 'modules/site.bicep' = {
     name: siteName
     environment: environment
     size: size
+    staging: staging
     vaultName: vaultName
     settingsName: settingsName
     location: location
@@ -40,7 +44,7 @@ module site 'modules/site.bicep' = {
 module vault 'modules/vault.bicep' = {
   params: {
     name: vaultName
-    readerId: site.outputs.identityId
+    readers: site.outputs.identities
     location: location
     tags: tags
   }
@@ -49,7 +53,7 @@ module vault 'modules/vault.bicep' = {
 module settings 'modules/settings.bicep' = {
   params: {
     name: settingsName
-    readerId: site.outputs.identityId
+    readers: site.outputs.identities
     notice: notice
     location: location
     tags: tags

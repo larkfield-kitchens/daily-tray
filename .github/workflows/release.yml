@@ -1,19 +1,67 @@
 name: Release
 
-# Runs when somebody pushes a tag such as v5.1.0.
+# Runs when somebody pushes a tag such as v7.0.0. The same files travel
+# through three stops. Nothing is built twice.
 on:
   push:
     tags: ["v*.*.*"]
 
 permissions:
   contents: write
+  id-token: write
+
+concurrency: release
 
 jobs:
-  notes:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - name: Write the release notes
-        run: gh release create "$GITHUB_REF_NAME" --generate-notes
+      - uses: actions/checkout@v7.0.1
+      - uses: $/.github/actions/setup
+      - run: dotnet test
+      - run: dotnet publish src/DailyTray.Web -p:Version="${GITHUB_REF_NAME#v}"
+      - run: dotnet publish src/DailyTray.Api -p:Version="${GITHUB_REF_NAME#v}"
+      - run: dotnet publish src/DailyTray.Database -p:Version="${GITHUB_REF_NAME#v}"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: daily-tray-${{ github.ref_name }}
+          path: publish/*.zip
+          retention-days: 90
+
+  test:
+    needs: build
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit
+    with:
+      environment: test
+      artifact: daily-tray-${{ github.ref_name }}
+
+  staging:
+    needs: test
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit
+    with:
+      environment: staging
+      artifact: daily-tray-${{ github.ref_name }}
+
+  # GitHub waits here until a person says yes.
+  production:
+    needs: staging
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit
+    with:
+      environment: production
+      artifact: daily-tray-${{ github.ref_name }}
+
+  notes:
+    needs: production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: daily-tray-${{ github.ref_name }}
+      - name: Write the release notes and keep the files with them
+        run: gh release create "$GITHUB_REF_NAME" --generate-notes ./*.zip
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

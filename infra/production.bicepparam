@@ -8,3 +8,6 @@ param suffix = 'lk7421' // put your own letters and digits here
 param size = 'P0v4'
 
 param notice = 'The kitchen is closed on Friday, December 18.'
+
+// The hidden copy, for rehearsing the next version before schools see it.
+param staging = true

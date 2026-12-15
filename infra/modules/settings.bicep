@@ -1,6 +1,6 @@
-// The store for settings, and the one site that may read them.
+// The store for settings, and the sites that may read them.
 param name string
-param readerId string
+param readers array
 param notice string
 param location string
 param tags object = {}
@@ -23,12 +23,14 @@ var roles = loadJsonContent('roles.json')
 var dataReader = subscriptionResourceId(
   'Microsoft.Authorization/roleDefinitions', roles.appConfigurationDataReader)
 
-resource mayRead 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(store.id, readerId, dataReader)
-  scope: store
-  properties: {
-    roleDefinitionId: dataReader
-    principalId: readerId
-    principalType: 'ServicePrincipal'
+resource mayRead 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
+  for reader in readers: {
+    name: guid(store.id, reader, dataReader)
+    scope: store
+    properties: {
+      roleDefinitionId: dataReader
+      principalId: reader
+      principalType: 'ServicePrincipal'
+    }
   }
-}
+]
