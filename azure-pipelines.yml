@@ -90,3 +90,32 @@ jobs:
             - template: pipelines/steps/deploy.yml
               parameters:
                 site: $(testSite)
+
+  # Always runs, also when something failed, and reports what happened.
+  - job: report
+    dependsOn: [gate, test]
+    condition: and(always(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    variables:
+      gate: $[ dependencies.gate.result ]
+      deploy: $[ dependencies.test.result ]
+    steps:
+      - task: AzureCLI@2
+        displayName: Report to the workspace
+        inputs:
+          azureSubscription: daily-tray-azure
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            [ "$GATE $DEPLOY" = "Succeeded Succeeded" ] && RESULT=success
+            export RESULT=${RESULT:-failure}
+            monitoring/send-event.sh
+        env:
+          EVENTS_ADDRESS: $(eventsAddress)
+          PLATFORM: Azure DevOps
+          NAME: $(Build.DefinitionName)
+          GATE: $(gate)
+          DEPLOY: $(deploy)
+          COMMIT: $(Build.SourceVersion)
+          PERSON: $(Build.RequestedFor)
+          LINK: >-
+            $(System.CollectionUri)$(System.TeamProject)/_build?buildId=$(Build.BuildId)
