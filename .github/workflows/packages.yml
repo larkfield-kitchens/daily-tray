@@ -1,0 +1,22 @@
+name: Check new packages
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      # Looks only at the packages that this pull request adds or changes.
+      - uses: actions/dependency-review-action@v5.0.1
+        with:
+          fail-on-severity: high
+          # A license with an exception has a name of its own.
+          deny-licenses: >-
+            GPL-2.0-only, GPL-3.0-only, AGPL-3.0-only,
+            GPL-2.0-only WITH Universal-FOSS-exception-1.0

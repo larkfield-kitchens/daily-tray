@@ -57,8 +57,16 @@ jobs:
       - uses: actions/download-artifact@v8.0.2
         with:
           name: daily-tray-${{ github.ref_name }}
+      - name: Make the list of everything that is inside
+        run: gh api "repos/$GH_REPO/dependency-graph/sbom" > packages-inside.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
       - name: Write the release notes and keep the files with them
-        run: gh release create "$GITHUB_REF_NAME" --generate-notes ./*.zip
+        run: >
+          gh release create "$GITHUB_REF_NAME" --generate-notes
+          ./*.zip packages-inside.json
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
