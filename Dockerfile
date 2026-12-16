@@ -1,5 +1,5 @@
 # Step 1: a big image with all the tools builds the site.
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /code
 COPY . .
 ARG VERSION=0.0.0
