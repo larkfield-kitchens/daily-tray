@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using OpenTelemetry.Instrumentation.AspNetCore;
 using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 
 namespace DailyTray.Kitchen;
 
@@ -20,6 +21,7 @@ public static class Telemetry
         if (string.IsNullOrEmpty(address)) return;
 
         services.AddOpenTelemetry()
+            .WithTracing(steps => steps.AddSource(LocalKitchen.Steps.Name))
             .UseAzureMonitor(options =>
             {
                 // Keep every request, so that a count is a real count.
