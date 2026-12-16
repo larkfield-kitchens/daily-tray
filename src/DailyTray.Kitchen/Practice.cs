@@ -10,4 +10,10 @@ public class Practice
 
     // One of this many menus fails. 10 means: one in ten. 0 means: none.
     public int FailOneIn { get; set; }
+
+    // Every menu keeps this much memory and never gives it back.
+    public int LeakMegabytes { get; set; }
+
+    // Every menu keeps the processor busy for this long.
+    public int BusyMilliseconds { get; set; }
 }
