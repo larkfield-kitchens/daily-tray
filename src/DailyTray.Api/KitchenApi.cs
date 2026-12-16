@@ -16,6 +16,9 @@ public class KitchenApi
         app.MapGet("/orders/{school}", (int school, IKitchen kitchen) =>
             kitchen.LastOrders(school));
 
+        app.MapGet("/search", (string day, IServiceProvider parts) =>
+            OrderSearch.Find(day, parts.GetRequiredService<OrderDatabase>()));
+
         app.MapPost("/orders", async (NewOrder order, IKitchen kitchen) =>
         {
             var problem = OrderRules.Problem(order);
