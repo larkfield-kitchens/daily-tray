@@ -11,7 +11,8 @@ public static class OrderSearch
 
         var command = connection.CreateCommand();
         command.CommandText =
-            "SELECT Number FROM Orders WHERE Day LIKE '" + day + "%'";
+            "SELECT Number FROM Orders WHERE Day LIKE @day";
+        command.With("@day", day + "%");
         await using var rows = await command.ExecuteReaderAsync();
 
         var found = new List<string>();
