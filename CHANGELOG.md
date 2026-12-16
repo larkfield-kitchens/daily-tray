@@ -7,6 +7,8 @@ Numbers in brackets are pull requests; `AB#` numbers are Azure Boards work items
 ## 7.0.0
 
 ### Added
+- Say how many lunches must be without sesame.
+- Pilot schools can try the taste of the week.
 - The last orders of a school stay on the page, also after a restart.
 
 ## 6.0.0
