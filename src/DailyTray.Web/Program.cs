@@ -1,8 +1,10 @@
 using DailyTray.Kitchen;
 using DailyTray.Web;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Options;
 using Microsoft.FeatureManagement;
+using Polly;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddSettingsFromAzure();
@@ -20,8 +22,18 @@ if (string.IsNullOrEmpty(api))
 }
 else
 {
-    builder.Services.AddHttpClient<IKitchen, KitchenClient>(client =>
-        client.BaseAddress = new Uri(api));
+    // When the API does not answer, ask again a few times, a little later each
+    // time. Never repeat an order: the school would get its lunches twice.
+    builder.Services
+        .AddHttpClient<IKitchen, KitchenClient>(client =>
+            client.BaseAddress = new Uri(api))
+        .AddResilienceHandler("ask again", plan =>
+        {
+            var again = new HttpRetryStrategyOptions { MaxRetryAttempts = 3 };
+            again.Delay = TimeSpan.FromMilliseconds(200);
+            again.DisableForUnsafeHttpMethods();
+            plan.AddRetry(again);
+        });
 }
 
 builder.Services.AddFeatureManagement();
