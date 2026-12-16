@@ -1,0 +1,6 @@
+// Inside the slow requests: which step costs the time?
+AppDependencies
+| where TimeGenerated > ago(1h)
+| extend Step = replace_regex(Name, "[0-9]+", "#") // one line for all schools
+| summarize Times = count(), Average = round(avg(DurationMs)) by AppRoleName, Step
+| order by Average desc

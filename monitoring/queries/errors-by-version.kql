@@ -1,0 +1,6 @@
+// Did the new version bring more errors?
+AppRequests
+| where TimeGenerated > ago(24h)
+| summarize Asked = count(), Failed = countif(Success == false) by AppVersion
+| extend Percent = round(100.0 * Failed / Asked, 1)
+| order by AppVersion desc
