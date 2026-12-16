@@ -1,0 +1,8 @@
+// Did both platforms say the same about the same commit?
+PlatformEvents_CL
+| where TimeGenerated > ago(30d)
+| summarize GitHub = take_anyif(Result, Platform == "GitHub"),
+            AzureDevOps = take_anyif(Result, Platform == "Azure DevOps"),
+            Last = max(TimeGenerated)
+         by Commit
+| order by Last desc
