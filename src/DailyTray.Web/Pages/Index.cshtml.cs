@@ -29,6 +29,7 @@ public class IndexModel(
     public Order[] LastOrders { get; private set; } = [];
     public string? Problem { get; private set; }
     public bool ShowTaste { get; private set; }
+    public bool ShowDriver { get; private set; }
     public SiteSettings Settings => settings.Value;
 
     public DateOnly LunchDay => OrderRules.LunchDay(DateTime.Now);
@@ -45,6 +46,7 @@ public class IndexModel(
                 .ToArray(),
         };
         ShowTaste = await features.IsOnFor("TasteOfTheWeek", School);
+        ShowDriver = await features.IsOnFor("ShowDriver", School);
         LastOrders = await kitchen.LastOrders(School);
     }
 
