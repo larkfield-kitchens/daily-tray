@@ -8,6 +8,7 @@ using Polly;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddSettingsFromAzure();
+builder.Services.AddTelemetry(builder.Configuration, "daily-tray-web");
 
 // Nobody signs in to this site, so its form needs no anti-forgery cookie.
 builder.Services.AddRazorPages(options =>

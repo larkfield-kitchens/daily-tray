@@ -4,6 +4,7 @@ param environment string
 param planId string
 param vaultName string
 param settingsName string
+param insightsName string
 param location string
 param tags object = {}
 
@@ -12,6 +13,10 @@ param staging bool
 
 @description('The address of the API. Empty means: the site does that work itself.')
 param apiAddress string = ''
+
+resource insights 'Microsoft.Insights/components@2020-02-02' existing = {
+  name: insightsName
+}
 
 // The same in every country: .vault.azure.net
 var vaultEnding = az.environment().suffixes.keyvaultDns
@@ -29,6 +34,10 @@ var settings = [
   { name: 'Vault__Address', value: 'https://${vaultName}${vaultEnding}' }
   { name: 'AppConfiguration__Address', value: 'https://${settingsName}.azconfig.io' }
   { name: 'Api__Address', value: apiAddress }
+  {
+    name: 'APPLICATIONINSIGHTS_CONNECTION_STRING'
+    value: insights.properties.ConnectionString
+  }
 ]
 
 resource site 'Microsoft.Web/sites@2024-11-01' = {

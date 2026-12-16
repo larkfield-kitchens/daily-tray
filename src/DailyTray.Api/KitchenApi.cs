@@ -7,6 +7,7 @@ public class KitchenApi
 {
     public static void AddRoutes(WebApplication app)
     {
+        app.MapGet("/", () => "Daily Tray API");
         app.MapGet("/health", () => "Healthy");
         app.MapGet("/version", () => AppVersion.Current);
 
