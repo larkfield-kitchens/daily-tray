@@ -16,6 +16,7 @@ version of the app that nobody tests.
 | Switch | Owner | Ends on |
 |---|---|---|
 | `TasteOfTheWeek` | Nadia Okafor | 2027-02-01 |
+| `ShowDriver` | Nadia Okafor | 2027-03-01 |
 
 The switches live in Azure App Configuration. They are not in the Bicep files:
 otherwise the next deployment would turn every switch back to its first value.
