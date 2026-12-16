@@ -29,9 +29,11 @@ Azure DevOps Pipelines Environments. No pipeline YAML file can switch them off:
   Azure DevOps environment. Never run GitHub and Azure release pipelines against the same site
   at the same time.
 
-## Non-secret environment variables
+## Non-secret variables
 
-Each GitHub environment holds the target names for that stop alone. None of them is secret.
+`SUFFIX` (`lk7421`) counts for the whole repository on GitHub so ordered releases can name the
+API, SQL server, and website cleanly. Each GitHub environment holds the target names for that
+stop alone. None of them is secret.
 
 | Variable | Test | Staging | Production |
 |---|---|---|---|
