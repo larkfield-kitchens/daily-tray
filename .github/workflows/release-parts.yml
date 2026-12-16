@@ -1,0 +1,74 @@
+name: Release in the right order
+
+# The part that others need goes first. Each part proves itself before the next.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: A release, like v7.2.0
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  VERSION: ${{ inputs.version }}
+  SUFFIX: ${{ vars.SUFFIX }}
+  AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+  AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+  AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: $/.github/actions/azure
+      - run: gh release download "$VERSION" --pattern DailyTray.Database.zip
+      - run: unzip -q DailyTray.Database.zip -d database
+      - name: Update the tables
+        working-directory: database
+        env:
+          GROUP: ${{ vars.RESOURCE_GROUP }}
+        run: ../scripts/release/database.sh "$GROUP" "$SUFFIX"
+
+  api:
+    needs: database
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: $/.github/actions/azure
+      - run: gh release download "$VERSION" --pattern DailyTray.Api.zip
+      - env:
+          GROUP: ${{ vars.RESOURCE_GROUP }}
+        run: >
+          az webapp deploy --type zip --src-path DailyTray.Api.zip --output none
+          --resource-group "$GROUP" --name "daily-tray-$SUFFIX-api"
+      - name: Prove that the API reaches the database
+        run: >
+          curl --fail --retry 10 --retry-all-errors
+          "https://daily-tray-$SUFFIX-api.azurewebsites.net/orders/17"
+
+  site:
+    needs: api
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: $/.github/actions/azure
+      - run: gh release download "$VERSION" --pattern DailyTray.Web.zip
+      - env:
+          GROUP: ${{ vars.RESOURCE_GROUP }}
+        run: >
+          az webapp deploy --type zip --src-path DailyTray.Web.zip --output none
+          --resource-group "$GROUP" --name "daily-tray-$SUFFIX-production"
+      - name: Prove that a school sees its menu and the warning
+        run: >
+          curl --fail --silent --retry 10 --retry-all-errors
+          "https://daily-tray-$SUFFIX-production.azurewebsites.net/?school=1"
+          | grep "Contains sesame"

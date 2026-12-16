@@ -7,7 +7,8 @@ namespace DailyTray.Database;
 public class ChangeList(OrderDatabase database)
 {
     // Runs every file in "changes" that this database has not seen yet.
-    public async Task BringUpToDate(Action<string> say)
+    // Stops at the first one that fails, and answers: did everything work?
+    public async Task<bool> BringUpToDate(Action<string> say)
     {
         var folder = Path.Combine(AppContext.BaseDirectory, "changes");
         var done = await AlreadyDone();
@@ -22,9 +23,20 @@ public class ChangeList(OrderDatabase database)
                 continue;
             }
 
-            await Apply(name, File.ReadAllText(file));
-            say($"{name}  done");
+            try
+            {
+                await Apply(name, File.ReadAllText(file));
+                say($"{name}  done");
+            }
+            catch (DbException problem)
+            {
+                say($"{name}  failed, and nothing of it stays");
+                say(problem.Message);
+                return false;
+            }
         }
+
+        return true;
     }
 
     private async Task<HashSet<string>> AlreadyDone()

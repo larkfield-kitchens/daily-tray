@@ -15,24 +15,50 @@ param notice string = ''
 @description('The size of the computer. B1 is the cheapest that stays awake.')
 param size string = 'B1'
 
-@description('Adds a hidden rehearsal copy of the site. Needs size P0v4 or S1.')
+@description('Adds a hidden copy of the site, to swap. Needs size P0v4 or S1.')
 param staging bool = false
+
+@description('Gives the API and the database a place of their own.')
+param separateParts bool = false
+
+@description('Lets the site ask the API. Only after the first release of the parts.')
+param askApi bool = false
+
+@description('The number of the identity that the pipeline uses. Only for the parts.')
+param pipelineId string = ''
 
 param location string = resourceGroup().location
 
-var tags = {
-  app: 'daily-tray'
-  environment: environment
-}
+var tags = { app: 'daily-tray', environment: environment }
 var siteName = 'daily-tray-${suffix}-${environment}'
 var settingsName = 'settings-tray-${suffix}-${environment}'
 var vaultName = 'kv-tray-${suffix}-${environment == 'test' ? 'test' : 'prod'}'
+
+// The computer we rent. All programs of one place share it.
+resource plan 'Microsoft.Web/serverfarms@2024-11-01' = {
+  name: 'plan-${siteName}'
+  location: location
+  tags: tags
+  kind: 'linux'
+  sku: { name: size }
+  properties: { reserved: true } // "reserved" means Linux
+}
+
+module parts 'modules/parts.bicep' = if (separateParts) {
+  params: {
+    suffix: suffix
+    planId: plan.id
+    pipelineId: pipelineId
+    location: location
+  }
+}
 
 module site 'modules/site.bicep' = {
   params: {
     name: siteName
     environment: environment
-    size: size
+    planId: plan.id
+    apiAddress: askApi ? parts!.outputs.apiAddress : ''
     staging: staging
     vaultName: vaultName
     settingsName: settingsName

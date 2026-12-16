@@ -1,7 +1,7 @@
-// The computer we rent, and the site that runs on it.
+// The site that schools see, and its hidden copy for the next version.
 param name string
 param environment string
-param size string
+param planId string
 param vaultName string
 param settingsName string
 param location string
@@ -10,9 +10,13 @@ param tags object = {}
 @description('True adds a second, hidden copy of the site for the next version.')
 param staging bool
 
+@description('The address of the API. Empty means: the site does that work itself.')
+param apiAddress string = ''
+
+// The same in every country: .vault.azure.net
 var vaultEnding = az.environment().suffixes.keyvaultDns
 
-// Settings shared by both copies of the site.
+// What both copies of the site have in common.
 var common = {
   linuxFxVersion: 'DOTNETCORE|10.0'
   alwaysOn: true
@@ -24,16 +28,8 @@ var common = {
 var settings = [
   { name: 'Vault__Address', value: 'https://${vaultName}${vaultEnding}' }
   { name: 'AppConfiguration__Address', value: 'https://${settingsName}.azconfig.io' }
+  { name: 'Api__Address', value: apiAddress }
 ]
-
-resource plan 'Microsoft.Web/serverfarms@2024-11-01' = {
-  name: 'plan-${name}'
-  location: location
-  tags: tags
-  kind: 'linux'
-  sku: { name: size }
-  properties: { reserved: true } // "reserved" means Linux
-}
 
 resource site 'Microsoft.Web/sites@2024-11-01' = {
   name: name
@@ -41,7 +37,7 @@ resource site 'Microsoft.Web/sites@2024-11-01' = {
   tags: tags
   identity: { type: 'SystemAssigned' }
   properties: {
-    serverFarmId: plan.id
+    serverFarmId: planId
     httpsOnly: true
     siteConfig: union(common, {
       appSettings: concat(settings, [{ name: 'Site__Name', value: environment }])
@@ -56,7 +52,7 @@ resource next 'Microsoft.Web/sites/slots@2024-11-01' = if (staging) {
   tags: tags
   identity: { type: 'SystemAssigned' }
   properties: {
-    serverFarmId: plan.id
+    serverFarmId: planId
     httpsOnly: true
     siteConfig: union(common, {
       appSettings: concat(settings, [{ name: 'Site__Name', value: 'staging' }])
@@ -64,7 +60,7 @@ resource next 'Microsoft.Web/sites/slots@2024-11-01' = if (staging) {
   }
 }
 
-// Keep Site__Name pinned to each copy rather than moving with the build.
+// The name belongs to the place, not to the version. It stays during a swap.
 resource stay 'Microsoft.Web/sites/config@2024-11-01' = if (staging) {
   parent: site
   name: 'slotConfigNames'

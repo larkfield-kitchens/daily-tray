@@ -9,5 +9,12 @@ param size = 'P0v4'
 
 param notice = 'The kitchen is closed on Friday, December 18.'
 
-// The hidden copy, for rehearsing the next version before schools see it.
+// The hidden copy, for the next version.
 param staging = true
+
+// The API and the database run on their own.
+param separateParts = true
+param pipelineId = readEnvironmentVariable('AZURE_CLIENT_ID', '')
+
+// Release them first. Then say true here, and the site asks the API.
+param askApi = false

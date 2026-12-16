@@ -30,6 +30,7 @@ jobs:
           COMMAND: ${{ inputs.command }}
           PLACE: ${{ inputs.environment }}
           GROUP: ${{ vars.RESOURCE_GROUP }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
           QUIET: ${{ inputs.command == 'create' && '--output none' || '' }}
 
       - name: Put the plan on the pull request
