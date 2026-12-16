@@ -1,0 +1,39 @@
+# The same scans for the copy of the code in Azure Repos.
+# They need GitHub Advanced Security for Azure DevOps on that repository.
+trigger:
+  branches:
+    include: [main]
+
+pr: none
+
+schedules:
+  - cron: "0 4 * * 2"
+    displayName: Tuesday, 04:00 UTC
+    branches:
+      include: [main]
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  - group: daily-tray-build
+  - name: NUGET_PACKAGES
+    value: $(Pipeline.Workspace)/.nuget/packages
+
+steps:
+  - task: AdvancedSecurity-Codeql-Init@1
+    displayName: Start CodeQL
+    inputs:
+      languages: csharp
+      querysuite: security-extended
+
+  - template: steps/setup.yml
+
+  - script: dotnet build --no-restore
+    displayName: Build
+
+  - task: AdvancedSecurity-Dependency-Scanning@1
+    displayName: Look for weak packages
+
+  - task: AdvancedSecurity-Codeql-Analyze@1
+    displayName: Look for weak code
