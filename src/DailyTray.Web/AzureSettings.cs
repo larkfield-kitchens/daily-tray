@@ -32,6 +32,8 @@ public static class AzureSettings
         {
             builder.Configuration.AddAzureAppConfiguration(options => options
                 .Connect(new Uri(store), Identity)
+                .UseFeatureFlags(flags => flags
+                    .SetRefreshInterval(TimeSpan.FromSeconds(30)))
                 .ConfigureKeyVault(keys => keys.SetCredential(Identity))
                 .ConfigureRefresh(refresh => refresh
                     .RegisterAll()

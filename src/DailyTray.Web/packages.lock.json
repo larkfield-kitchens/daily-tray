@@ -30,6 +30,15 @@
           "Microsoft.Extensions.Configuration.AzureAppConfiguration": "8.6.1"
         }
       },
+      "Microsoft.FeatureManagement.AspNetCore": {
+        "type": "Direct",
+        "requested": "[4.8.0, )",
+        "resolved": "4.8.0",
+        "contentHash": "LBKVCjgNvJYtIiKb1IoXyuyzpZPmfVxnlDB0ByZ774EB1hNQLQlMQ9juZpJ3fRgEYodYs7aa7WKVvWshHx1CbQ==",
+        "dependencies": {
+          "Microsoft.FeatureManagement": "4.8.0"
+        }
+      },
       "Azure.Core": {
         "type": "Transitive",
         "resolved": "1.61.0",
@@ -167,6 +176,11 @@
           "Microsoft.Bcl.HashCode": "6.0.0",
           "Microsoft.Extensions.Azure": "1.14.1"
         }
+      },
+      "Microsoft.FeatureManagement": {
+        "type": "Transitive",
+        "resolved": "4.8.0",
+        "contentHash": "p1dzpXano+DTet2/hQGb+J91QonETabPYmO5BdqpsWOPq2C3WsWbm1BICTNlWqL81EVGrRrjpQh9mRNX55ZKmQ=="
       },
       "Microsoft.Identity.Client": {
         "type": "Transitive",

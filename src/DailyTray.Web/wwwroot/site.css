@@ -36,18 +36,21 @@ p { margin: 6px 0 0; color: var(--quiet); }
 
 .notice { margin: 0; padding: 10px 48px; background: #fbe6bb; color: var(--ink); }
 
-main { flex: 1; width: 100%; max-width: 1280px; margin: 0 auto; padding: 26px 48px; }
+.taste { margin: 0 0 14px; padding: 10px 22px; background: white; color: var(--ink); }
+.taste { border: 2px solid var(--green); border-radius: 14px; }
+
+main { flex: 1; width: 100%; max-width: 1280px; margin: 0 auto; padding: 16px 48px; }
 
 .dishes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-  gap: 20px;
-  margin: 20px 0;
+  gap: 16px;
+  margin: 14px 0;
 }
 
 article {
-  min-height: 190px;
-  padding: 20px 22px;
+  min-height: 170px;
+  padding: 16px 22px;
   background: white;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -67,7 +70,7 @@ article {
 .label.sesame { background: #f3b33d; border-color: #f3b33d; }
 
 .school, .order { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-.order { padding: 16px 22px; background: #e4ece3; border-radius: 14px; }
+.order { padding: 12px 22px; background: #e4ece3; border-radius: 14px; }
 
 input, button { font: inherit; padding: 7px 14px; border-radius: 8px; }
 input { width: 110px; border: 1px solid #77857c; background: white; color: var(--ink); }
@@ -78,6 +81,6 @@ input:focus-visible, button:focus-visible { outline: 3px solid #f3b33d; }
 
 .problem { color: #a11d1d; font-weight: 600; }
 
-footer { padding: 12px 48px; color: var(--quiet); border-top: 1px solid var(--line); }
+footer { padding: 8px 48px; color: var(--quiet); border-top: 1px solid var(--line); }
 
 @media print { header, .order, footer { display: none; } body { background: white; } .dishes { grid-template-columns: repeat(3, 1fr); } article { break-inside: avoid; } }
