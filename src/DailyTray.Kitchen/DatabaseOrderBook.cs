@@ -6,12 +6,13 @@ namespace DailyTray.Kitchen;
 public class DatabaseOrderBook(OrderDatabase database) : IOrderBook
 {
     private const string Insert = """
-        INSERT INTO Orders (Number, School, Lunches, Day)
-        VALUES (@number, @school, @lunches, @day)
+        INSERT INTO Orders (Number, School, Day, Lunches, Standard, SesameFree)
+        VALUES (@number, @school, @day, @lunches, @standard, @sesameFree)
         """;
 
     private const string Last = """
-        SELECT Number, School, Lunches, Day
+        SELECT Number, School, COALESCE(Standard + SesameFree, Lunches), Day,
+               COALESCE(SesameFree, 0)
         FROM Orders WHERE School = @school ORDER BY Number DESC
         """;
 
@@ -45,11 +46,14 @@ public class DatabaseOrderBook(OrderDatabase database) : IOrderBook
         command.CommandText = Insert;
         command.With("@number", number)
             .With("@school", wish.School)
+            .With("@day", day.ToString("yyyy-MM-dd"))
             .With("@lunches", wish.Lunches)
-            .With("@day", day.ToString("yyyy-MM-dd"));
+            .With("@standard", wish.Lunches - wish.SesameFree)
+            .With("@sesameFree", wish.SesameFree);
         await command.ExecuteNonQueryAsync();
 
-        return new Order($"TRAY-{number}", wish.School, wish.Lunches, day);
+        return new Order(
+            $"TRAY-{number}", wish.School, wish.Lunches, day, wish.SesameFree);
     }
 
     public async Task<Order[]> LastOrders(int school)
@@ -69,7 +73,8 @@ public class DatabaseOrderBook(OrderDatabase database) : IOrderBook
                 $"TRAY-{rows.GetInt32(0)}",
                 rows.GetInt32(1),
                 rows.GetInt32(2),
-                DateOnly.Parse(rows.GetString(3))));
+                DateOnly.Parse(rows.GetString(3)),
+                rows.GetInt32(4)));
         }
 
         return orders.ToArray();

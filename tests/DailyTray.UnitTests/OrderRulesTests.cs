@@ -44,4 +44,13 @@ public class OrderRulesTests
         Assert.Equal("Order from 1 to 600 lunches.", OrderRules.Problem(empty));
         Assert.Null(OrderRules.Problem(small));
     }
+
+    // Why: the kitchen would cook for children who are not there.
+    [Fact]
+    public void Not_more_lunches_without_sesame_than_lunches()
+    {
+        var wrong = new NewOrder(School: 17, Lunches: 10, SesameFree: 11);
+
+        Assert.NotNull(OrderRules.Problem(wrong));
+    }
 }

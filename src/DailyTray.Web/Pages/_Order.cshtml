@@ -4,12 +4,15 @@
   <input type="hidden" name="without" value="@Model.Without">
   <label for="lunches">Lunches</label>
   <input id="lunches" name="lunches" type="number" value="120">
+  <label for="sesameFree">of them without sesame</label>
+  <input id="sesameFree" name="sesameFree" type="number" value="0">
   <button>Order</button>
 
   @if (Model.Order is not null)
   {
     <output>
-      Thank you. Order <b>@Model.Order.Id</b>: @Model.Order.Lunches lunches.
+      Thank you. Order <b>@Model.Order.Id</b>: @Model.Order.Lunches lunches,
+      @Model.Order.SesameFree without sesame.
     </output>
   }
   else if (Model.Problem is not null)

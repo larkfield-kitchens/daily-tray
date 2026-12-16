@@ -16,13 +16,14 @@ public class DatabaseTests : IDisposable
     {
         await new ChangeList(Database).BringUpToDate(_ => { });
         var beforeRestart = new DatabaseOrderBook(Database);
-        await beforeRestart.Add(new NewOrder(School: 17, Lunches: 25), DateTime.Now);
+        await beforeRestart.Add(new NewOrder(17, 25, SesameFree: 3), DateTime.Now);
 
         var afterRestart = new DatabaseOrderBook(Database);
         var orders = await afterRestart.LastOrders(school: 17);
 
         Assert.Equal("TRAY-1042", orders[0].Id);
         Assert.Equal(25, orders[0].Lunches);
+        Assert.Equal(3, orders[0].SesameFree);
     }
 
     // Why: a release that runs again must not damage the orders.

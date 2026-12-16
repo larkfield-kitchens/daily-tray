@@ -37,6 +37,11 @@ public static class OrderRules
             return $"Order from 1 to {MostLunches} lunches.";
         }
 
+        if (order.SesameFree < 0 || order.SesameFree > order.Lunches)
+        {
+            return "Not more lunches without sesame than lunches.";
+        }
+
         return null;
     }
 }

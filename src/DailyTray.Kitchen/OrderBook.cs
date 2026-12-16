@@ -1,8 +1,10 @@
 namespace DailyTray.Kitchen;
 
-public record NewOrder(int School, int Lunches);
+// SesameFree says how many of the lunches must be without sesame.
+public record NewOrder(int School, int Lunches, int SesameFree = 0);
 
-public record Order(string Id, int School, int Lunches, DateOnly Day);
+public record Order(
+    string Id, int School, int Lunches, DateOnly Day, int SesameFree = 0);
 
 // A place that keeps the orders.
 public interface IOrderBook
@@ -22,7 +24,8 @@ public class MemoryOrderBook : IOrderBook
         {
             var id = $"TRAY-{1042 + orders.Count}";
             var day = OrderRules.LunchDay(now);
-            var order = new Order(id, wish.School, wish.Lunches, day);
+            var order = new Order(
+                id, wish.School, wish.Lunches, day, wish.SesameFree);
 
             orders.Add(order);
             return Task.FromResult(order);

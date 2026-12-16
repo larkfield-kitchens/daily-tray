@@ -19,6 +19,9 @@ public class IndexModel(
     [BindProperty]
     public int Lunches { get; set; }
 
+    [BindProperty]
+    public int SesameFree { get; set; }
+
     public static string[] Allergens { get; } = ["Sesame", "Milk", "Wheat"];
 
     public Menu Menu { get; private set; } = new("", []);
@@ -48,7 +51,7 @@ public class IndexModel(
     // Runs when somebody presses the Order button.
     public async Task OnPostAsync()
     {
-        var order = new NewOrder(School, Lunches);
+        var order = new NewOrder(School, Lunches, SesameFree);
         Problem = OrderRules.Problem(order);
 
         if (Problem is null)
