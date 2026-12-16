@@ -36,7 +36,8 @@
   <main>
     <h2>@Model.Menu.Name</h2>
     <p class="day">Lunch for school @Model.School on
-      @Model.LunchDay.ToString("dddd, MMMM d")</p>
+      @Model.LunchDay.ToString("dddd, MMMM d").
+      Your driver is @Drivers.ForSchool(Model.School).</p>
 
     <section class="dishes">
       @foreach (var dish in Model.Menu.Dishes)
