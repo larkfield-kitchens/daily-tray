@@ -1,0 +1,24 @@
+version: 2
+
+# Every Monday: one pull request for small updates, one for each large update.
+# They pass the same tests and the same gate as every other change.
+# An update in DailyTray.Kitchen stops at "locked mode", because three programs
+# list its packages. Then: dotnet restore --force-evaluate, commit, push.
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      small-updates:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly

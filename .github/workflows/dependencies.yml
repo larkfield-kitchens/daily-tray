@@ -1,0 +1,19 @@
+name: List every package
+
+# GitHub reads our project files. It does not see the packages that came along
+# with another package. This workflow finds them all and reports them.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: $/.github/actions/setup
+      - uses: advanced-security/component-detection-dependency-submission-action@v0.2.1
