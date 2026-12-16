@@ -1,0 +1,35 @@
+name: Canary
+
+# Starts the image of one version next to the version that runs now.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: A version that has an image, like 7.1.0
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  canary:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: $/.github/actions/setup
+      - uses: azure/login@v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Ten percent, fifty percent, everybody
+        run: >
+          scripts/release/canary.sh "$GROUP" "$IMAGE:$VERSION" "v${VERSION//./-}"
+        env:
+          GROUP: ${{ vars.RESOURCE_GROUP }}
+          IMAGE: ghcr.io/${{ github.repository }}
+          VERSION: ${{ inputs.version }}

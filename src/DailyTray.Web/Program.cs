@@ -29,6 +29,18 @@ builder.Services.Configure<SupplierSettings>(
 
 var app = builder.Build();
 
+// Every answer says which version gave it, also when it is an error.
+app.Use((context, next) =>
+{
+    context.Response.OnStarting(() =>
+    {
+        context.Response.Headers["X-Version"] = AppVersion.Current.Version;
+        return Task.CompletedTask;
+    });
+    return next();
+});
+
+app.UseExceptionHandler("/Problem");
 app.UseSettingsFromAzure();
 app.MapStaticAssets();
 app.MapRazorPages();

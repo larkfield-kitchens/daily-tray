@@ -7,4 +7,7 @@ public class Practice
 {
     // Every dish waits this long for its recipe.
     public int SlowRecipeMilliseconds { get; set; }
+
+    // One of this many menus fails. 10 means: one in ten. 0 means: none.
+    public int FailOneIn { get; set; }
 }

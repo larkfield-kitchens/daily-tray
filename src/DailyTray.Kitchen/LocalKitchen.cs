@@ -5,6 +5,12 @@ public class LocalKitchen(IOrderBook orders, Practice practice) : IKitchen
 {
     public async Task<Menu> GetMenu(int school)
     {
+        if (practice.FailOneIn > 0 && Random.Shared.Next(practice.FailOneIn) == 0)
+        {
+            throw new InvalidOperationException(
+                "Practice: this menu fails on purpose.");
+        }
+
         var menu = MenuBook.ForSchool(school);
 
         foreach (var dish in menu.Dishes)
