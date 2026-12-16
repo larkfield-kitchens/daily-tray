@@ -6,13 +6,12 @@ namespace DailyTray.Kitchen;
 public class DatabaseOrderBook(OrderDatabase database) : IOrderBook
 {
     private const string Insert = """
-        INSERT INTO Orders (Number, School, Day, Lunches, Standard, SesameFree)
-        VALUES (@number, @school, @day, @lunches, @standard, @sesameFree)
+        INSERT INTO Orders (Number, School, Day, Standard, SesameFree)
+        VALUES (@number, @school, @day, @standard, @sesameFree)
         """;
 
     private const string Last = """
-        SELECT Number, School, COALESCE(Standard + SesameFree, Lunches), Day,
-               COALESCE(SesameFree, 0)
+        SELECT Number, School, Standard + SesameFree, Day, SesameFree
         FROM Orders WHERE School = @school ORDER BY Number DESC
         """;
 
@@ -47,7 +46,6 @@ public class DatabaseOrderBook(OrderDatabase database) : IOrderBook
         command.With("@number", number)
             .With("@school", wish.School)
             .With("@day", day.ToString("yyyy-MM-dd"))
-            .With("@lunches", wish.Lunches)
             .With("@standard", wish.Lunches - wish.SesameFree)
             .With("@sesameFree", wish.SesameFree);
         await command.ExecuteNonQueryAsync();
