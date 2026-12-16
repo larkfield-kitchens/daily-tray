@@ -17,4 +17,4 @@ param separateParts = true
 param pipelineId = readEnvironmentVariable('AZURE_CLIENT_ID', '')
 
 // Release them first. Then say true here, and the site asks the API.
-param askApi = false
+param askApi = true
