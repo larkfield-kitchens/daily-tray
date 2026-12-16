@@ -8,8 +8,11 @@
     <span class="label vegetarian">Vegetarian</span>
   }
 
-  @foreach (var allergen in Model.Allergens)
+  @if (Model.Allergens.Length > 1)
   {
-    <strong class="label @allergen.ToLower()">Contains @allergen.ToLower()</strong>
+    foreach (var allergen in Model.Allergens)
+    {
+      <strong class="label @allergen.ToLower()">Contains @allergen.ToLower()</strong>
+    }
   }
 </article>
