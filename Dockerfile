@@ -8,7 +8,7 @@ RUN dotnet publish src/DailyTray.Web -o /site \
     -p:Version=$VERSION -p:SourceRevisionId=$COMMIT
 
 # Step 2: a small image without those tools runs it.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0
+FROM mcr.microsoft.com/dotnet/aspnet:11.0
 WORKDIR /site
 COPY --from=build /site .
 USER $APP_UID
