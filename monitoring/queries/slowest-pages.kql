@@ -1,0 +1,7 @@
+// Which pages are slow, and in which version?
+AppRequests
+| where TimeGenerated > ago(1h)
+| summarize Asked = count(), Failed = countif(Success == false),
+            Within95 = round(percentile(DurationMs, 95))
+         by AppRoleName, Name, AppVersion
+| order by Within95 desc
