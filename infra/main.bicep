@@ -29,6 +29,9 @@ param pipelineId string = ''
 
 param location string = resourceGroup().location
 
+@description('The home of the records. Our Azure agent does not work in every country.')
+param recordsLocation string = 'uksouth'
+
 var tags = { app: 'daily-tray', environment: environment }
 var siteName = 'daily-tray-${suffix}-${environment}'
 var settingsName = 'settings-tray-${suffix}-${environment}'
@@ -44,11 +47,16 @@ resource plan 'Microsoft.Web/serverfarms@2024-11-01' = {
   properties: { reserved: true } // "reserved" means Linux
 }
 
+module monitor 'modules/monitor.bicep' = {
+  params: { suffix: suffix, environment: environment, location: recordsLocation }
+}
+
 module parts 'modules/parts.bicep' = if (separateParts) {
   params: {
     suffix: suffix
     planId: plan.id
     pipelineId: pipelineId
+    insightsName: monitor.outputs.insightsName
     location: location
   }
 }
@@ -62,6 +70,7 @@ module site 'modules/site.bicep' = {
     staging: staging
     vaultName: vaultName
     settingsName: settingsName
+    insightsName: monitor.outputs.insightsName
     location: location
     tags: tags
   }

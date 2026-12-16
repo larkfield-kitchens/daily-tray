@@ -3,6 +3,7 @@ using DailyTray.Kitchen;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.SetMinimumLevel(LogLevel.Warning);
+builder.Services.AddTelemetry(builder.Configuration, "daily-tray-api");
 builder.Services.AddKitchen(builder.Configuration);
 
 var app = builder.Build();

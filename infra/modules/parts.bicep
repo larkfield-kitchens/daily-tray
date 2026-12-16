@@ -3,9 +3,14 @@
 param suffix string
 param planId string
 param location string
+param insightsName string
 
 @description('The identity of the pipeline. It may change the tables.')
 param pipelineId string
+
+resource insights 'Microsoft.Insights/components@2020-02-02' existing = {
+  name: insightsName
+}
 
 resource api 'Microsoft.Web/sites@2024-11-01' = {
   name: 'daily-tray-${suffix}-api'
@@ -23,6 +28,10 @@ resource api 'Microsoft.Web/sites@2024-11-01' = {
         {
           name: 'Database__Address'
           value: 'Server=${server.properties.fullyQualifiedDomainName};Database=orders'
+        }
+        {
+          name: 'APPLICATIONINSIGHTS_CONNECTION_STRING'
+          value: insights.properties.ConnectionString
         }
       ]
     }
