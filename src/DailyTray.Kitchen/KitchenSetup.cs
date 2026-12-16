@@ -12,7 +12,7 @@ public static class KitchenSetup
         var practice = settings.GetSection("Practice").Get<Practice>()
             ?? new Practice();
 
-        services.AddSingleton(practice);
+        services.AddSingleton(new Trouble(practice));
 
         // With an address the orders go to a database. Without one, to memory.
         var address = settings["Database:Address"];
