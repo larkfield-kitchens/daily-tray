@@ -5,6 +5,10 @@ name: Swap the two copies
 on:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      environment:
+        type: string
+        default: production
 
 permissions:
   contents: read
@@ -14,7 +18,7 @@ jobs:
   swap:
     runs-on: ubuntu-latest
     environment:
-      name: production
+      name: ${{ inputs.environment || 'production' }}
       url: https://${{ vars.SITE }}.azurewebsites.net
     env:
       GROUP: ${{ vars.RESOURCE_GROUP }}

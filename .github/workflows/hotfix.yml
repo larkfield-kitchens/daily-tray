@@ -1,0 +1,63 @@
+name: Hotfix
+
+# The short road for an urgent repair. It starts from a released version, on a
+# branch such as hotfix/7.0.1. It skips waiting. It never skips a test or a yes.
+on:
+  push:
+    branches: ["hotfix/*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency: release
+
+jobs:
+  check:
+    strategy:
+      matrix:
+        project: [UnitTests, IntegrationTests]
+    uses: ./.github/workflows/test.yml
+    with:
+      project: ${{ matrix.project }}
+
+  build:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: $/.github/actions/setup
+      - run: dotnet publish src/DailyTray.Web -p:Version="${GITHUB_REF_NAME#hotfix/}"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: hotfix
+          path: publish/*.zip
+
+  staging:
+    needs: build
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit
+    with:
+      environment: staging
+      artifact: hotfix
+
+  # The environment "hotfix" asks one person, and has no waiting time.
+  production:
+    needs: staging
+    uses: ./.github/workflows/swap.yml
+    secrets: inherit
+    with:
+      environment: hotfix
+
+  # A repair that stays on its branch comes back as the same mistake. This job
+  # shows a link. A person opens the pull request, so that its checks start.
+  back-to-main:
+    needs: production
+    runs-on: ubuntu-latest
+    steps:
+      - name: Show the link that brings the repair back to main
+        run: |
+          page="$REPOSITORY/compare/main...$GITHUB_REF_NAME?expand=1"
+          echo "### [Bring this repair back to main]($page)" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          REPOSITORY: https://github.com/${{ github.repository }}
