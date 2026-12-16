@@ -2,6 +2,7 @@ using DailyTray.Kitchen;
 using DailyTray.Web;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
+using Microsoft.FeatureManagement;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddSettingsFromAzure();
@@ -23,6 +24,8 @@ else
         client.BaseAddress = new Uri(api));
 }
 
+builder.Services.AddFeatureManagement();
+builder.Services.AddScoped<Features>();
 builder.Services.Configure<SiteSettings>(builder.Configuration.GetSection("Site"));
 builder.Services.Configure<SupplierSettings>(
     builder.Configuration.GetSection("Supplier"));

@@ -5,8 +5,10 @@ using Microsoft.Extensions.Options;
 
 namespace DailyTray.Web.Pages;
 
-public class IndexModel(IKitchen kitchen, IOptionsSnapshot<SiteSettings> settings)
-    : PageModel
+public class IndexModel(
+    IKitchen kitchen,
+    Features features,
+    IOptionsSnapshot<SiteSettings> settings) : PageModel
 {
     [BindProperty(SupportsGet = true)]
     public int School { get; set; } = 17;
@@ -23,6 +25,7 @@ public class IndexModel(IKitchen kitchen, IOptionsSnapshot<SiteSettings> setting
     public Order? Order { get; private set; }
     public Order[] LastOrders { get; private set; } = [];
     public string? Problem { get; private set; }
+    public bool ShowTaste { get; private set; }
     public SiteSettings Settings => settings.Value;
 
     public DateOnly LunchDay => OrderRules.LunchDay(DateTime.Now);
@@ -38,6 +41,7 @@ public class IndexModel(IKitchen kitchen, IOptionsSnapshot<SiteSettings> setting
                 .Where(d => !d.Allergens.Contains(Without, StringComparer.OrdinalIgnoreCase))
                 .ToArray(),
         };
+        ShowTaste = await features.IsOnFor("TasteOfTheWeek", School);
         LastOrders = await kitchen.LastOrders(School);
     }
 

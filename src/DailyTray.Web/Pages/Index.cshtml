@@ -45,6 +45,12 @@
       }
     </section>
 
+    @if (Model.ShowTaste)
+    {
+      <p class="taste"><b>Taste of the week:</b> pumpkin curry with rice.
+        Free to try for your school.</p>
+    }
+
     <partial name="_Order" model="Model" />
 
     @if (Model.LastOrders.Length > 0)
