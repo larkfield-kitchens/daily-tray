@@ -35,7 +35,7 @@ workflows:
         - 'actions/github-script@v9.0.0'
         - 'actions/setup-node@v7.2.0'
         - 'actions/upload-artifact@v7.0.2'
-        - 'github/gh-aw-actions@v1.4.8'
+        - 'github/gh-aw-actions@v1.4.9'
     '.github/workflows/package.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-dotnet@v6.1.0'
@@ -105,8 +105,8 @@ dependencies:
         commit: 'sha1-a641126d1b8aa4d1fa005f4f92df94a3a4c4c906'
         owner_id: 6844498
         repo_id: 210798615
-    'github/gh-aw-actions@v1.4.8':
-        ref: 'v1.4.8'
-        commit: 'sha1-77d9990c6365a3aec005be071518ac236abafce5'
+    'github/gh-aw-actions@v1.4.9':
+        ref: 'v1.4.9'
+        commit: 'sha1-8ba78ffd7b7cacc9d571b7e78826677ffc252dfc'
         owner_id: 9919
         repo_id: 1156386970
