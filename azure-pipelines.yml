@@ -13,13 +13,6 @@ pr:
   branches:
     include: [main]
 
-schedules:
-  - cron: "30 5 * * 1"
-    displayName: Monday 05:30 UTC
-    branches:
-      include: [main]
-    always: true
-
 pool:
   vmImage: ubuntu-latest
 
