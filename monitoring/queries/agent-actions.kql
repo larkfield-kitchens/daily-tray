@@ -1,0 +1,9 @@
+// Which tools did the agents use, and how often did that fail?
+AppDependencies
+| where TimeGenerated > ago(7d)
+| extend Tool = tostring(Properties["gen_ai.tool.name"])
+| where isnotempty(Tool)
+| summarize Used = count(), Failed = countif(Success == false),
+            Last = max(TimeGenerated)
+         by Who = AppRoleName, Tool
+| order by Used desc

@@ -1,0 +1,38 @@
+# The collector takes the records of the agents and sends them to Azure Monitor.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 127.0.0.1:4318
+
+processors:
+  # Keep what the agent did. Leave out what people wrote and what files contain.
+  attributes/no-private-text:
+    actions:
+      - { key: user.name, action: delete }
+      - { key: user.email, action: delete }
+      - { key: gen_ai.input.messages, action: delete }
+      - { key: gen_ai.output.messages, action: delete }
+      - { key: gen_ai.system_instructions, action: delete }
+      - { key: gen_ai.tool.call.arguments, action: delete }
+      - { key: gen_ai.tool.call.result, action: delete }
+
+  # The agent also writes many tiny timing records. We do not need them.
+  filter/no-timing:
+    traces:
+      span:
+        - IsMatch(name, "^session\\.")
+
+exporters:
+  azure_monitor:
+    connection_string: ${env:APPLICATIONINSIGHTS_CONNECTION_STRING}
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [filter/no-timing, attributes/no-private-text]
+      exporters: [azure_monitor]
+    metrics:
+      receivers: [otlp]
+      exporters: [azure_monitor]
